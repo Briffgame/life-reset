@@ -198,6 +198,8 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 .task .ck{width:24px;height:24px;border-radius:8px;border:2px solid #3a4358;flex:none;display:grid;place-items:center}
 .task.dn{opacity:.55}.task.dn .ck{background:var(--or);border-color:var(--or)}
 .task.dn .tx{text-decoration:line-through}
+.task .ck{cursor:pointer;padding:0}
+.task.dn .ck:after{content:"";width:9px;height:5px;border:3px solid #0b0d14;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .task .tx{flex:1;font-weight:700;font-size:13.5px;line-height:1.3}
 .task .dt{font-size:10.5px;color:var(--bad);font-weight:800}
 .task.fc{border-color:rgba(217,176,106,.6)}
@@ -572,7 +574,7 @@ function vWeek(c){
   const t=today(),wk=mondayOf(t),ids=focusIds();
   let h=`<div class="cap">Неделя с ${human(wk)}</div><h1>Фокус недели</h1><p class="empty" style="margin-top:6px">База идёт фоном каждый день. Здесь — 1–3 разовые задачи сверху, они появятся во вкладке «Сегодня».</p>`;
   if(!ids.length)h+=`<p class="empty">Фокус ещё не выбран.</p>`;
-  ids.forEach(id=>{const x=cellDef(id),r=P.cells[id]||{};h+=`<button class="task fc${r.done?" dn":""}" data-cell="${id}"><span class="ck"></span><span class="tx">${esc(x.def[1])}</span></button>`});
+  ids.forEach(id=>{const x=cellDef(id),r=P.cells[id]||{};h+=`<div class="task fc${r.done?" dn":""}"><button class="ck" data-cell="${id}" aria-label="Отметить выполненной"></button><span class="tx">${esc(x.def[1])}</span></div>`});
   const open=ALL_TASKS.filter(id=>!(P.cells[id]||{}).done);
   h+=`<button class="nb" data-pick="1">${pickOpen?"Скрыть список":"Выбрать задачи на неделю"} · осталось ${open.length} из ${ALL_TASKS.length}</button>`;
   if(pickOpen)h+=`<div class="pick">${open.map(id=>`<button class="${ids.includes(id)?"on":""}" data-focus="${id}">${esc(cellDef(id).def[0])}</button>`).join("")}</div>`;
@@ -588,12 +590,13 @@ function vTasks(s){
   const t=today(),ids=focusIds();
   let h="";
   const fl=ids.filter(id=>!(P.cells[id]||{}).done);
-  if(s===t&&fl.length){h+=`<div class="sec"><div class="cap" style="color:var(--gold)">Фокус недели</div>`;fl.forEach(id=>{h+=`<button class="task fc" data-cell="${id}"><span class="ck"></span><span class="tx">${esc(cellDef(id).def[1])}</span></button>`});h+=`</div>`}
-  const list=TASKS.filter(x=>x.date===s||(s===t&&x.date<t&&!x.done)).sort((a,b)=>(a.done-b.done)||(a.date||"").localeCompare(b.date||"")||(a.createdAt||0)-(b.createdAt||0));
+  if(s===t&&fl.length){h+=`<div class="sec"><div class="cap" style="color:var(--gold)">Фокус недели</div>`;fl.forEach(id=>{h+=`<div class="task fc"><button class="ck" data-cell="${id}" aria-label="Отметить выполненной"></button><span class="tx">${esc(cellDef(id).def[1])}</span></div>`});h+=`</div>`}
+  const doneToday=x=>x.u&&ds(new Date(x.u))===t;
+  const list=TASKS.filter(x=>x.date===s||(s===t&&x.date<t&&(!x.done||doneToday(x)))).sort((a,b)=>(a.done-b.done)||(a.date||"").localeCompare(b.date||"")||(a.createdAt||0)-(b.createdAt||0));
   h+=`<div class="sec"><div class="cap">Задачи · ${list.filter(x=>x.done).length} / ${list.length}</div>`;
-  list.forEach(x=>{h+=`<button class="task${x.done?" dn":""}" data-task="${esc(x.id)}"><span class="ck"></span><span class="tx">${esc(x.text||"")}</span>${x.date<s&&!x.done?`<span class="dt">${human(x.date)}</span>`:""}</button>`});
+  list.forEach(x=>{h+=`<div class="task${x.done?" dn":""}"><button class="ck" data-task="${esc(x.id)}" aria-label="${x.done?"Снять отметку":"Отметить выполненной"}"></button><span class="tx">${esc(x.text||"")}</span>${x.date<s?`<span class="dt">${human(x.date)}</span>`:""}</div>`});
   if(!list.length)h+=`<p class="empty">На ${s===t?"сегодня":human(s)} задач нет.</p>`;
-  h+=`<form class="fin" id="taskForm"><input id="taskText" maxlength="120" placeholder="Новая задача на ${s===t?"сегодня":human(s)}" aria-label="Новая задача"><button type="submit">+</button></form></div>`;
+  h+=`<form class="fin" id="taskForm"><input id="taskText" maxlength="120" placeholder="Новая задача на ${s===t?"сегодня":s===addDays(t,1)?"завтра":human(s)}" aria-label="Новая задача"><button type="submit">+</button></form></div>`;
   if(s===t) h += vSync();
   if(s===t&&parse(t).getDay()===0&&!P.reviews[mondayOf(t)])h+=`<div class="banner">Воскресенье — время <b>обзора недели</b>. Вкладка «Неделя», 5 минут.</div>`;
   return h;
@@ -672,9 +675,10 @@ function afterChange(el, txt){
 function vQuests(c){
   const t = today();
   const minDay = t < START ? t : START;
-  if(!viewDay || viewDay > t) viewDay = t;
+  const maxDay = addDays(t,60);
+  if(!viewDay || viewDay > maxDay) viewDay = t;
   if(viewDay < minDay) viewDay = minDay;
-  const s = viewDay, pre = s < START, over = false;
+  const s = viewDay, pre = s < START, over = false, fut = s > t;
   const r = dayRec(s);
   const into = c.xp - cum(c.level), need = cum(c.level+1) - cum(c.level);
   const maxStat = Math.max(...STATS.map(k=>c.stat[k]), 1);
@@ -691,8 +695,9 @@ function vQuests(c){
   <div><div class="row"><span class="cap">Опыт</span><span class="num" style="font-size:12px;font-weight:800">${into} / ${need} XP</span></div><div class="bar"><div style="width:${Math.min(100,into/need*100)}%"></div></div></div>`;
   const doneN = dayQ(s).filter(q=>questDone(s,q.id)).length;
   h += `<div class="dayswitch"><button class="arrow" data-act="prev" ${s<=minDay?"disabled":""} aria-label="Предыдущий день">‹</button>
-    <span class="cap">${s===t?"Сегодня":human(s)}${!pre?" · день "+seasonDay(s):""} · ${doneN} / ${dayQ(s).length}</span>
-    <button class="arrow" data-act="next" ${s>=t?"disabled":""} aria-label="Следующий день">›</button></div>`;
+    <span class="cap">${s===t?"Сегодня":s===addDays(t,1)?"Завтра · "+human(s):human(s)}${!pre&&!fut?" · день "+seasonDay(s)+" · "+doneN+" / "+dayQ(s).length:""}</span>
+    <button class="arrow" data-act="next" ${s>=maxDay?"disabled":""} aria-label="Следующий день">›</button></div>`;
+  if(fut){ h += `<div class="cap" style="margin:2px 0 4px;color:var(--or2)">Будущий день — здесь можно планировать задачи</div>` + vTasks(s); return h; }
   if(s < t && !pre) h += `<div class="cap" style="margin:2px 0 4px;color:var(--or2)">Правишь прошлый день — пропуски здесь штрафуют на −${PENALTY} XP</div>`;
   for(const q of DAILY){
     if(!qOn(q,s)) continue;
@@ -810,6 +815,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.act==="next"){ viewDay = addDays(viewDay,1); render(); return; }
   if(b.dataset.q){
     const s = viewDay, r = dayRec(s), id = b.dataset.q, q = DAILY.find(x=>x.id===id);
+    if(s > today()) return;
     if(id==="cig" && (r.cig||0) > cigLimit(s)) return;
     r.q[id] = !r.q[id];
     afterChange(b, r.q[id] && s>=START ? "+"+q.xp+" XP" : null); return;
