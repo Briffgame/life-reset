@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Reset Саши</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life Reset">
+<meta name="theme-color" content="#0b0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Single dark world: night arena, orange rim-light like the character art. Layout: one phone column, sticky bottom tabs. */
+:root{
+  --bg:#0b0d14; --card:#141824; --line:#232a3a; --txt:#e9ecf3; --mut:#8a93a8;
+  --or:#ff7a1a; --or2:#ffb26b; --ok:#3ddc84; --bad:#ff4d5e; --gold:#d9b06a;
+  --display:"Unbounded", "Arial Black", system-ui, sans-serif;
+  --body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+body{display:flex;justify-content:center;align-items:flex-start;height:auto;min-height:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
+.app{width:100%;max-width:460px;min-height:100%;position:relative;padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.cap{font:600 11px var(--display);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.banner{margin-top:12px;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.4);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4}
+.banner b{color:var(--or2)}
+.warn{background:rgba(255,77,94,.08);border-color:rgba(255,77,94,.4)}
+
+/* hero */
+.hero{position:relative;height:320px;margin:10px -16px 0;background:radial-gradient(60% 55% at 50% 45%,rgba(255,122,26,.16),transparent 70%)}
+.hero img{position:absolute;left:50%;top:-10px;transform:translateX(-50%);height:350px;max-width:none;
+  -webkit-mask-image:radial-gradient(68% 62% at 50% 44%,#000 62%,transparent 100%);mask-image:radial-gradient(68% 62% at 50% 44%,#000 62%,transparent 100%);transition:filter .4s}
+.lvl{position:absolute;left:16px;top:10px}
+.lvl b{font:800 44px var(--display);color:var(--or);line-height:1.05;display:block}
+.rank{position:absolute;right:16px;top:14px;text-align:right}
+.rank .r{font:800 15px var(--display);color:var(--gold);margin-top:2px}
+.stats{position:absolute;right:16px;bottom:22px;display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--mut);font-weight:700}
+.st{display:grid;grid-template-columns:auto 64px 18px;align-items:center;gap:6px;justify-items:end}
+.st i{display:block;width:64px;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.st i:after{content:"";position:absolute;inset:0;width:var(--w);background:var(--or)}
+.st em{font-style:normal;color:var(--txt);font-size:11px}
+.bar{height:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--or),var(--or2));box-shadow:0 0 12px var(--or);transition:width .5s}
+
+/* day switch */
+.dayswitch{display:flex;align-items:center;gap:8px;margin:18px 0 4px}
+.dayswitch .cap{flex:1}
+.arrow{width:32px;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:800}
+.arrow:disabled{opacity:.3;cursor:default}
+
+/* quests */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-top:8px;width:100%;text-align:left;transition:opacity .25s,border-color .25s}
+.q .ck{width:28px;height:28px;border-radius:9px;border:2px solid #3a4358;flex:none;display:grid;place-items:center;transition:.2s}
+.q.done{opacity:.6}.q.done .ck{background:var(--or);border-color:var(--or);box-shadow:0 0 10px var(--or)}
+.q.done .ck:after{content:"";width:10px;height:6px;border:3px solid #0b0d14;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.q.miss{border-color:rgba(255,77,94,.45)}
+.q .t{flex:1;font-weight:800;font-size:14px;line-height:1.25}
+.q .s{font-size:11px;color:var(--mut);font-weight:600;margin-top:3px}
+.q .x{font:600 11px var(--display);color:var(--or2);white-space:nowrap}
+.q.done .x{color:var(--mut)}
+.cig{display:block}
+.cig .top{display:flex;align-items:center;gap:12px}
+.ctr{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ctr button{width:40px;height:36px;border-radius:10px;background:#0e111a;border:1px solid var(--line);font-size:18px;font-weight:800}
+.ctr .val{font:800 18px var(--display);min-width:74px;text-align:center}
+.ctr .val.over{color:var(--bad)}
+.pips{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}
+.pips i{width:9px;height:20px;border-radius:3px;background:#2a3142}
+.pips i.u{background:var(--or)}.pips i.o{background:var(--bad)}
+
+/* blog */
+.vid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.vid .tt{font-weight:800;font-size:15px;line-height:1.3}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.steps button{text-align:center;font-size:10.5px;font-weight:800;padding:9px 0;border-radius:10px;background:#0e111a;border:1px solid var(--line);color:var(--mut)}
+.steps button.ok{background:rgba(255,122,26,.15);border-color:var(--or);color:var(--or2)}
+.vid.pub{opacity:.75}
+.tag{font:600 10px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.tag.g{color:var(--ok)}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;min-width:0;background:var(--card);border:1px dashed #3a4358;border-radius:14px;padding:12px 14px;color:var(--txt);font:700 14px var(--body)}
+.add button{background:var(--or);color:#0b0d14;border-radius:14px;padding:0 16px;font-weight:800}
+.del{color:var(--mut);font-size:12px;font-weight:700;padding:4px 0}
+.confirm{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--bad)}
+.confirm button{padding:4px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px}
+.empty{color:var(--mut);font-size:13px;margin-top:14px;line-height:1.5}
+
+/* progress */
+.grid66{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:12px}
+.grid66 i{aspect-ratio:1;border-radius:5px;background:#1a1f2c;position:relative}
+.grid66 i.f{background:var(--or)}.grid66 i.p{background:rgba(255,122,26,.42)}.grid66 i.m{background:rgba(255,77,94,.7)}
+.grid66 i.today{outline:2px solid var(--or2);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--mut);font-weight:600}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.big{font:800 34px var(--display);margin-top:4px}
+.big small{font-size:14px;color:var(--mut)}
+.chart{margin-top:10px;width:100%;height:120px;display:block}
+.sched{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.sched div{text-align:center;font-size:10px;font-weight:800;padding:6px 0;border-radius:8px;background:#0e111a;border:1px solid var(--line);color:var(--mut)}
+.sched div.cur{border-color:var(--or);color:var(--or2)}
+.sched div b{display:block;font:800 13px var(--display);color:var(--txt)}
+.qstreaks{display:grid;gap:6px;margin-top:10px}
+.qs{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.qs span:last-child{color:var(--or2)}
+
+/* rewards */
+.ranks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rk{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
+.rk.cur{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 20px rgba(217,176,106,.12)}
+.rk.lock{opacity:.4}
+.rk small{color:var(--mut);font-size:11px}
+.forms{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.forms figure{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}
+.forms img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;display:block}
+.forms figure.lock img{filter:brightness(0) contrast(0);opacity:.35}
+.forms figure.cur{border-color:var(--or)}
+.forms figcaption{font-size:10px;font-weight:800;color:var(--mut);padding:5px 0}
+.achs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ach{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.ach .ic{width:38px;height:38px;border-radius:11px;background:#0e111a;display:grid;place-items:center;font-size:20px;flex:none}
+.ach b{font-size:12.5px;display:block;line-height:1.2}
+.ach small{font-size:10.5px;color:var(--mut);font-weight:600;display:block;margin-top:2px;line-height:1.25}
+.ach.lock{opacity:.42}.ach.lock .ic{filter:grayscale(1)}
+.ach.on{border-color:rgba(255,122,26,.6);box-shadow:inset 0 0 18px rgba(255,122,26,.12)}
+.sec{margin-top:22px}
+
+/* nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(14,17,26,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9.5px;font-weight:800;color:var(--mut)}
+.nav button.on{color:var(--or)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* toasts */
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;background:#1b2030;border:1px solid var(--or);color:var(--txt);padding:10px 16px;border-radius:14px;font-weight:800;font-size:13px;z-index:10;transition:.3s;pointer-events:none;max-width:92%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:fixed;font:800 14px var(--display);color:var(--or2);pointer-events:none;z-index:9;animation:up 0.9s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+.levelup{position:fixed;inset:0;background:rgba(5,6,10,.86);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:24px}
+.levelup.show{display:flex}
+.levelup .cap{color:var(--or2)}
+.levelup b{font:800 72px var(--display);color:var(--or);text-shadow:0 0 30px rgba(255,122,26,.6)}
+.levelup p{margin-top:6px;font-weight:700;color:var(--txt)}
+.levelup button{margin-top:22px;background:var(--or);color:#0b0d14;border-radius:14px;padding:12px 26px;font-weight:800}
+/* mandala + week + tasks */
+.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#05070b;padding:5px;border-radius:16px;border:1px solid var(--line);margin-top:12px}
+.mb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-radius:9px;overflow:hidden;padding:0;background:#05070b;border:2px solid transparent;aspect-ratio:1}
+.mb.on{border-color:var(--or2)}
+.mc{background:rgba(255,122,26,var(--a));display:flex;align-items:center;justify-content:center;font:700 6.2px/1.1 var(--display);color:#fff;text-align:center;padding:1px;overflow:hidden;word-break:normal;overflow-wrap:normal;hyphens:manual}
+.mc.hd{background:#1d2333;color:var(--or2)}
+.mc.lb{font:700 6.3px/1.12 var(--body);color:rgba(233,236,243,.92);word-break:normal;overflow-wrap:anywhere;hyphens:auto}
+.mc.lb span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mc.lb.lit{color:#0b0d14}
+@media(min-width:440px){.mc.lb{font-size:7px}}
+.mc.gl{background:var(--or);color:#0b0d14;font-size:8px}
+@media(min-width:440px){.mc{font-size:6.8px}}
+.mc.lit{color:#0b0d14}
+.goalh{white-space:nowrap}.goalh span{display:block;font-size:17px;color:var(--or2);margin-top:6px}.goalh em{font-style:normal;color:var(--mut);font-size:13px}
+.ring{display:flex;gap:14px;align-items:center;margin-top:12px}
+.ring svg{width:84px;height:84px;flex:none}
+.ring b{font:800 22px var(--display)}
+.ms4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.ms4 div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 0;text-align:center;font-size:10px;font-weight:800;color:var(--mut)}
+.ms4 div b{display:block;font:800 13px var(--display);color:var(--txt)}
+.ms4 div.ok{border-color:var(--or);color:var(--or2)}
+.dir{margin-top:14px}
+.dir .row h1{font-size:20px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px}
+.cell .top{display:flex;gap:10px;align-items:flex-start}
+.cell .t{flex:1;font-weight:800;font-size:13.5px;line-height:1.3}
+.cell .s{font-size:11px;color:var(--mut);font-weight:600;margin-top:3px}
+.cell .ck{width:28px;height:28px;border-radius:9px;border:2px solid #3a4358;flex:none;display:grid;place-items:center}
+.cell .ck.on{background:var(--or);border-color:var(--or);box-shadow:0 0 10px var(--or)}
+.cell .ck.on:after{content:"";width:10px;height:6px;border:3px solid #0b0d14;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.cell.dn{opacity:.65}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:var(--or)}
+.kind{font:600 9px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.nb{font-size:11.5px;font-weight:800;color:var(--or2);margin-top:6px;padding:4px 0}
+.cell textarea,.fin input{width:100%;margin-top:6px;background:#0e111a;border:1px solid var(--line);border-radius:10px;color:var(--txt);font:600 13px/1.45 var(--body);padding:9px 10px}
+.cell textarea{min-height:84px;resize:vertical}
+.fin{display:flex;gap:8px;margin-top:10px}.fin input{margin:0;flex:1;font-size:16px}
+.fin button{background:var(--or);color:#0b0d14;border-radius:10px;padding:0 14px;font-weight:800}
+.task{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;width:100%;text-align:left}
+.task .ck{width:24px;height:24px;border-radius:8px;border:2px solid #3a4358;flex:none;display:grid;place-items:center}
+.task.dn{opacity:.55}.task.dn .ck{background:var(--or);border-color:var(--or)}
+.task.dn .tx{text-decoration:line-through}
+.task .tx{flex:1;font-weight:700;font-size:13.5px;line-height:1.3}
+.task .dt{font-size:10.5px;color:var(--bad);font-weight:800}
+.task.fc{border-color:rgba(217,176,106,.6)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pick button{font-size:12px;font-weight:800;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.pick button.on{border-color:var(--gold);color:var(--gold)}
+.rv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px;font-weight:800}
+.sc{display:flex;gap:4px}.sc button{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-weight:800;color:var(--mut)}
+.sc button.on{background:var(--or);border-color:var(--or);color:#0b0d14}
+.radar{width:100%;max-width:360px;display:block;margin:14px auto 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="view"></main>
+</div>
+<nav class="nav" id="nav">
+  <button data-tab="quests" class="on"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Сегодня</button>
+  <button data-tab="mandala"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Мандала</button>
+  <button data-tab="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
+  <button data-tab="blog"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>Блог</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>Прогресс</button>
+  <button data-tab="rewards"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Награды</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="levelup" id="levelup"><div class="cap">Новый уровень</div><b id="luNum">2</b><p id="luText"></p><button id="luClose">Дальше</button></div>
+
+<script>
+/* ---------- config ---------- */
+const START = "2026-11-27", DAYS = 66, VIDEO_GOAL = 12;
+const DAILY = [
+  {id:"nophone", t:"30 минут без телефона с утра", xp:20, stat:"Фокус"},
+  {id:"planday", t:"Составить план на день", xp:15, stat:"Ясность"},
+  {id:"morning", t:"Утренний час на свои задачи", xp:30, stat:"Дисциплина"},
+  {id:"sport",   t:"Отжимания · пресс · приседания", xp:40, stat:"Сила"},
+  {id:"water",   t:"Вода", xp:10, stat:"Здоровье"},
+  {id:"cig",     t:"Сигареты в лимите", xp:30, stat:"Воля"},
+  {id:"plan",    t:"План дел на завтра", xp:15, stat:"Ясность"},
+];
+const STATS = ["Сила","Фокус","Дисциплина","Воля","Ясность","Здоровье","Блог"];
+const PENALTY = 10, STEP_XP = 20, PUB_BONUS = 50;
+const STEPS = [["idea","Идея"],["script","Сценарий"],["shoot","Съёмка"],["edit","Монтаж"],["pub","Выложил"]];
+const RANKS = [[1,"Новичок"],[4,"Бронза"],[7,"Серебро"],[11,"Золото"],[15,"Платина"],[19,"Легенда"]];
+const FORMS = [[1,"Старт"],[4,"Проснулся"],[8,"В форме"],[12,"Атлет"],[17,"Герой"]];
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2,"0");
+const ds = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return ds(d); };
+const diff = (a,b) => Math.round((parse(a)-parse(b))/864e5);
+const today = () => ds(new Date());
+const dayNum = s => diff(s,START)+1;
+const seasonOf = s => Math.floor((dayNum(s)-1)/DAYS)+1;
+const seasonDay = s => ((dayNum(s)-1)%DAYS)+1;
+const seasonStart = n => addDays(START,(n-1)*DAYS);
+const weekOf = s => Math.floor((seasonDay(s)-1)/7)+1;
+const cigLimit = s => seasonDay(s)>=64 ? 0 : Math.max(0, 20-2*(weekOf(s)-1));
+const reps = s => 30+10*(Math.max(1,weekOf(s))-1);
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MONTHS_NOM = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const human = s => { const d=parse(s); return d.getDate()+" "+MONTHS[d.getMonth()]; };
+function plural(n,a,b,c){const m=n%10,h=n%100;return (m==1&&h!=11)?a:(m>=2&&m<=4&&(h<10||h>=20))?b:c;}
+
+/* ---------- state & storage ---------- */
+let S = {v:1, days:{}, videos:[], seenLevel:1, seenAch:[]};
+let store = null, saveTimer = null, saving = false, dirty = false, storageMode = "loading";
+function dayRec(s){ return S.days[s] || (S.days[s] = {q:{}, cig:0}); }
+
+const FB_CFG={apiKey:"AIzaSyBZhzfhlLnTFWnzmcS2DIAeTARc2yxt2ZU",authDomain:"lifereset-9a551.firebaseapp.com",projectId:"lifereset-9a551",storageBucket:"lifereset-9a551.firebasestorage.app",messagingSenderId:"779277888340",appId:"1:779277888340:web:cba678a2e68503248bf6c1"};
+const FB_V="11.6.1";
+let KEY=null;
+function getKey(){
+  try{ const u=new URL(location.href); const k=u.searchParams.get("k");
+    if(k&&/^[A-Za-z0-9]{24,64}$/.test(k)){ localStorage.setItem("lr_key",k); u.searchParams.delete("k"); history.replaceState(null,"",u.pathname+u.search+u.hash); }
+    const v=localStorage.getItem("lr_key"); return v&&/^[A-Za-z0-9]{24,64}$/.test(v)?v:null; }catch(e){ return null; }
+}
+async function openFB(){
+  const A=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`);
+  const F=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore.js`);
+  const app=A.initializeApp(FB_CFG);
+  let fs; try{ fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }catch(e){ fs=F.getFirestore(app); }
+  const base="lr/"+KEY+"/";
+  const wrap=x=>({id:x.id,exists:x.exists(),data:()=>x.data(),metadata:x.metadata});
+  const mk=ref=>({id:ref.id,get:async()=>wrap(await F.getDoc(ref)),set:d=>F.setDoc(ref,d),update:d=>F.updateDoc(ref,d),onSnapshot:(n,e)=>F.onSnapshot(ref,x=>n(wrap(x)),e)});
+  return {doc:p=>mk(F.doc(fs,base+p)),collection:p=>{const c=F.collection(fs,base+p);return {doc:id=>mk(F.doc(c,id)),onSnapshot:(n,e)=>F.onSnapshot(c,q=>n({docs:q.docs.map(wrap),metadata:q.metadata}),e)};}};
+}
+async function initStorage(){
+  let done=false;
+  const timeout=setTimeout(()=>{ if(!done){ done=true; useLocal(); } },12000);
+  try{
+    const db=await openFB(); if(done) return;
+    const ref=db.doc("state/main");
+    const snap=await ref.get();
+    if(done) return; done=true; clearTimeout(timeout);
+    const raw=snap.exists?snap.data():null;
+    if(raw&&raw.days) S=Object.assign(S,JSON.parse(JSON.stringify(raw)));
+    store={save:obj=>ref.set(obj)};
+    storageMode="cloud"; if(dirty) flush();
+    initPlan(db);
+  }catch(e){ if(!done){ done=true; clearTimeout(timeout); useLocal(); } }
+  render();
+}
+function vSetup(){
+  return `<div class="cap">Life Reset</div><h1>Вход</h1><p class="empty">Введи ключ доступа — он связывает это устройство с твоими данными. Вводится один раз.</p>
+  <form class="fin" id="keyForm"><input id="keyInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ключ доступа" aria-label="Ключ доступа"><button type="submit">Войти</button></form>`;
+}
+function useLocal(){
+  try{ const raw = localStorage.getItem("lifereset"); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+  store = { save: async obj => { try{ localStorage.setItem("lifereset", JSON.stringify(obj)); }catch(e){} } };
+  storageMode = "local"; initPlan(null); render(); if(dirty) flush();
+}
+function persist(){
+  dirty = true; clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 500);
+}
+async function flush(){
+  if(!store || saving || !dirty) return;
+  saving = true; dirty = false;
+  try{ await store.save(JSON.parse(JSON.stringify(S))); }
+  catch(e){ toast("Не сохранилось. Проверь интернет — повторю через пару секунд"); dirty = true; setTimeout(flush, 3000); }
+  saving = false; if(dirty) flush();
+}
+
+/* ---------- engine ---------- */
+function questDone(s,id){
+  const r = S.days[s]; if(!r) return false;
+  if(id==="cig") return !!r.q.cig && (r.cig||0) <= cigLimit(s);
+  return !!r.q[id];
+}
+function compute(){
+  const t = today(), stat = Object.fromEntries(STATS.map(k=>[k,0]));
+  let xp = 0, daily = [], doneTotal = 0, possible = 0;
+  const end = t < START ? null : t;
+  if(end){
+    for(let s=START; s<=end; s=addDays(s,1)){
+      let gx = 0, n = 0;
+      for(const q of DAILY){
+        possible++;
+        if(questDone(s,q.id)){ gx += q.xp; stat[q.stat] += q.xp; n++; doneTotal++; }
+        else if(s < t){ gx -= PENALTY; }
+      }
+      xp += gx; daily.push({s, xp:gx, n});
+    }
+  }
+  let published = 0, monthPub = 0; const mon = t.slice(0,7);
+  for(const v of S.videos){
+    for(const [k] of STEPS){ if(v.steps[k]){ xp += STEP_XP; stat["Блог"] += STEP_XP; } }
+    if(v.steps.pub){ xp += PUB_BONUS; stat["Блог"] += PUB_BONUS; published++; if(v.steps.pub.slice(0,7)===mon) monthPub++; }
+  }
+  xp += planXP();
+  xp = Math.max(0, xp);
+  const level = levelFor(xp);
+  // streaks
+  const perfect = s => DAILY.every(q=>questDone(s,q.id));
+  const streak = (fn) => { if(!end) return 0; let s = fn(end) ? end : addDays(end,-1), c=0; while(s>=START && fn(s)){ c++; s=addDays(s,-1);} return c; };
+  const best = (fn) => { if(!end) return 0; let b=0,c=0; for(let s=START;s<=end;s=addDays(s,1)){ if(fn(s)){c++;b=Math.max(b,c);} else c=0; } return b; };
+  const qStreak = {}, qBest = {}, qCount = {};
+  for(const q of DAILY){ const f=s=>questDone(s,q.id); qStreak[q.id]=streak(f); qBest[q.id]=best(f);
+    let c=0; if(end) for(let s=START;s<=end;s=addDays(s,1)) if(f(s)) c++; qCount[q.id]=c; }
+  let zeroCig = 0; if(end) for(let s=START;s<=end;s=addDays(s,1)){ const r=S.days[s]; if(r && r.q.cig && (r.cig||0)===0) zeroCig++; }
+  return {xp, level, stat, daily, doneTotal, possible, perfectStreak:streak(perfect), perfectBest:best(perfect),
+    qStreak, qBest, qCount, published, monthPub, end, zeroCig,
+    perfectDays: daily.filter(d=>d.n===DAILY.length).length};
+}
+const cum = L => 100*(L-1) + 25*(L-1)*(L-2);
+function levelFor(xp){ let L=1; while(cum(L+1) <= xp) L++; return L; }
+const rankFor = L => RANKS.filter(r=>L>=r[0]).pop()[1];
+const formFor = L => { let i=0; FORMS.forEach((f,k)=>{ if(L>=f[0]) i=k; }); return i; };
+
+const ACH = [
+  ["first","🌅","Первый шаг","Закрыть любой квест", c=>c.doneTotal>=1],
+  ["perfect1","⭐","Идеальный день","Все квесты за день", c=>c.perfectBest>=1],
+  ["streak3","🔥","Разогрев","3 идеальных дня подряд", c=>c.perfectBest>=3],
+  ["streak7","⚡","Неделя огня","7 идеальных дней подряд", c=>c.perfectBest>=7],
+  ["streak21","🛡️","Привычка","21 идеальный день подряд", c=>c.perfectBest>=21],
+  ["perfect30","💎","30 идеальных","30 идеальных дней всего", c=>c.perfectDays>=30],
+  ["sport7","💪","Железо","Спорт 7 дней подряд", c=>c.qBest.sport>=7],
+  ["sport30","🦾","Машина","Спорт 30 дней всего", c=>c.qCount.sport>=30],
+  ["phone7","📵","Тихое утро","Без телефона 7 дней подряд", c=>c.qBest.nophone>=7],
+  ["morning21","🌄","Утро моё","Утренний час 21 день всего", c=>c.qCount.morning>=21],
+  ["water30","💧","Гидратация","Вода 30 дней всего", c=>c.qCount.water>=30],
+  ["plan21","🗒️","Стратег","План на завтра 21 день всего", c=>c.qCount.plan>=21],
+  ["cig7","🧯","В лимите","Сигареты в лимите 7 дней подряд", c=>c.qBest.cig>=7],
+  ["cig0","🚭","Чистый день","День с нулём сигарет", c=>c.zeroCig>=1],
+  ["vid1","🎬","Первое видео","Выложить видео", c=>c.published>=1],
+  ["vid4","📼","Серия","Выложить 4 видео", c=>c.published>=4],
+  ["vid12","🏅","План месяца","12 видео за месяц", c=>c.monthPub>=12],
+  ["lvl5","🥉","Уровень 5","Дойти до 5 уровня", c=>c.level>=5],
+  ["lvl10","🥈","Уровень 10","Дойти до 10 уровня", c=>c.level>=10],
+  ["finish","👑","66 дней","Пройти первый сезон до конца", c=>c.end && dayNum(c.end)>=DAYS && c.doneTotal>0],
+  ["mtask1","🧩","Первая клетка","Закрыть разовую задачу мандалы", c=>ALL_TASKS.some(id=>(P.cells[id]||{}).done)],
+  ["mtask8","🗝️","Восемь клеток","Закрыть 8 разовых задач мандалы", c=>ALL_TASKS.filter(id=>(P.cells[id]||{}).done).length>=8],
+  ["mdir","🏯","Направление","Закрыть все задачи одного направления", c=>MD.some((d,di)=>{const ts=d.a.map((a,i)=>a[2]==="t"?cid(di,i):null).filter(Boolean);return ts.length&&ts.every(id=>(P.cells[id]||{}).done)})],
+  ["review1","🧭","Штурман","Пройти обзор недели", c=>Object.keys(P.reviews||{}).length>=1],
+  ["review4","🗺️","Месяц на карте","4 обзора недели", c=>Object.keys(P.reviews||{}).length>=4],
+  ["k25","🚀","25K","25 000 подписчиков", c=>(M.followers||0)>=25000],
+  ["k100","🏆","100K","100 000 подписчиков", c=>(M.followers||0)>=100000],
+];
+
+/* ---------- mandala 2027 ---------- */
+const MD = [
+ {n:"Контент",w:"Без регулярного выхода роликов растить нечего.",a:[
+  ["3 поста в неделю","3 публикации в неделю: разговорный ролик, атмосферный, карусель","h","vid3"],
+  ["Съёмочный день","Один съёмочный день в неделю, 2–3 ролика за раз","h"],
+  ["2 ролика в запасе","Всегда 2 готовых ролика в запасе","h"],
+  ["+5 идей","+5 идей в банк идей каждую неделю","h"],
+  ["Шутка к 8-й сек","Сценарий до съёмки: хук, следующая шутка не позже 8-й секунды","h"],
+  ["Новый формат","Каждый месяц тестировать один новый формат или рубрику","m"],
+  ["Сезоны как сюжет","Сезоны формы как сквозной сюжет блога","h"],
+  ["Переснять лучшее","Лучшие ролики переснимать в новом виде через 2–3 месяца","m"]]},
+ {n:"Аудито\u00ADрия",w:"100K в Инстаграме плюс Тредс и ВК.",a:[
+  ["Тредс","1–2 поста в Тредс каждый день","h"],
+  ["3 сторис","3 сторис в день","h"],
+  ["ВК","Каждый рилс — кросспостом в ВК","h"],
+  ["Ответы за час","Отвечать на все комментарии в первый час после публикации","h"],
+  ["Коллабы","2 коллаборации в месяц с блогерами — с апреля","m"],
+  ["10 комментов","10 содержательных комментариев в неделю у похожих авторов","h"],
+  ["Тест начала","Сомневаешься в начале — переснять первые 5–10 секунд и прогнать обе версии через пробные ролики","h"],
+  ["Сверка с точками","Раз в месяц сверяться с контрольными точками","m"]]},
+ {n:"Мастер­ство",w:"Каждый ролик удерживает дольше предыдущего.",a:[
+  ["Разбор удержания","Разбор удержания каждого ролика: где обрыв и почему","h"],
+  ["Чужой вирусный","Один разбор чужого вирусного ролика в неделю","h"],
+  ["3 лучших vs 3 худших","Раз в месяц: 3 лучших и 3 худших ролика рядом — найти, чем отличаются","m"],
+  ["3 хука","3 варианта хука на каждый ролик, выбирать лучший","h"],
+  ["Стиль обложек","Единый стиль обложек: один шрифт, одно расположение текста","t"],
+  ["Фишка монтажа","Одна новая фишка монтажа в месяц: зум на панчлайне, стоп-кадр с надписью, звук на шутке, смена ракурса","m"],
+  ["Гайд","Раз в месяц обновлять гайд по контенту","m"],
+  ["Сценарий за 2 дня","Сценарий следующего ролика готов за 2 дня до съёмки","h"]]},
+ {n:"Рек\u00ADлама",w:"Путь к 200 000 ₽ через интеграции у себя.",a:[
+  ["Медиакит","Медиакит при 20–25 тысячах подписчиков: кто ты, статистика, примеры, цены, контакты","t"],
+  ["Прайс","Прайс на интеграции","t"],
+  ["30 брендов","Список из 30 брендов, начиная с тех, для кого уже писал","t"],
+  ["Шаблон письма","Шаблон письма-предложения брендам","t"],
+  ["Биржи","Зарегистрироваться на рекламных биржах блогеров","t"],
+  ["Первая интеграция","Первая интеграция — даже за бартер, ради кейса","t"],
+  ["Маркировка","Разобраться с маркировкой рекламы","t"],
+  ["Интеграция = кейс","Каждую свою интеграцию делать как лучший кейс","h"]]},
+ {n:"Заказы",w:"Блог как витрина: к тебе приходят бизнесы.",a:[
+  ["Шапка","Шапка профиля с услугой и контактом","t"],
+  ["Закреп и Актуальное","Закреп и кружок «Сценарии» в Актуальном: 1657 интеграций, бренды, как заказать","t"],
+  ["3 кейса","3 оформленных кейса","t"],
+  ["Пакет для бизнеса","Пакетное предложение для бизнеса","t"],
+  ["ФФцентр","Довести ФФцентр до решения","t"],
+  ["5 предложений","5 предложений бизнесам в месяц","m"],
+  ["Ролик о профессии","Раз в месяц ролик о профессии сценариста","m"],
+  ["Прайс для бизнеса","Прайс на контент для бизнеса","t"]]},
+ {n:"Форма",w:"Весь год, сезонами по 66 дней.",a:[
+  ["Сезоны","Сезоны по 66 дней, около 5 за год, у каждого своя цель","h"],
+  ["Тренировка","Тренировка каждый день","h","q:sport"],
+  ["Шаги","8–10 тысяч шагов в день","h"],
+  ["Сон","Сон 7–8 часов","h"],
+  ["Сигареты","Сигареты в лимите, лимит снижать каждый сезон","h","q:cig"],
+  ["Белок","Белок в каждый приём пищи, правило тарелки","h"],
+  ["Без алкоголя","Без алкоголя до Нового года, дальше своё правило","h"],
+  ["Талия","Замер талии раз в неделю","h"]]},
+ {n:"Деньги",w:"Копить спокойно и видеть, сколько зарабатываешь.",a:[
+  ["Копилка ПК","Копилка на ПК: 10 000 ₽ в месяц до марта, около 17 000 ₽ после","m"],
+  ["Нью-Йорк","Нью-Йорк: 50 000 ₽ в месяц с апреля","m"],
+  ["Учёт доходов","Учёт доходов раз в неделю","h"],
+  ["Чеки сразу","Чеки в «Мой налог» сразу после оплаты","h"],
+  ["% с заказа","Фиксированный процент с каждого заказа — в накопления","h"],
+  ["Счёт и копилка","После возвращения: налоговая → счёт → «просто копилка»","t"],
+  ["Обзор расходов","Раз в месяц обзор расходов","m"],
+  ["Цены","Раз в полгода пересматривать свои цены","m"]]},
+ {n:"Дисцип­лина",w:"«Удача» по Отани: привычки и отношение.",a:[
+  ["План на день","План на день утром","h","q:planday"],
+  ["Без телефона","30 минут без телефона с утра","h","q:nophone"],
+  ["Раньше срока","Сдавать клиентам раньше дедлайна","h"],
+  ["Поддержка авторов","Поддерживать других авторов: комментарии, репосты, советы","h"],
+  ["Помогать Оле","Помогать Оле с её блогом","h"],
+  ["Обзор недели","Воскресный обзор недели, 15 минут","h","review"],
+  ["Обещания","Обещал в сторис или ролике — сделал","h"],
+  ["Выход в срок","Ролик выходит в запланированный день, даже если не идеален","h"]]}
+];
+const RING8=[0,1,2,3,5,6,7,8], GOAL=100000, MILES=[[25000,"март"],[45000,"июнь"],[70000,"сент"],[100000,"дек"]];
+const TASK_XP=50, MONTH_XP=20, REVIEW_XP=30;
+const cid=(d,i)=>"c"+d+i;
+const cellDef=id=>{const d=+id[1],i=+id[2];return MD[d]&&MD[d].a[i]?{d,i,def:MD[d].a[i]}:null};
+const ALL_TASKS=[];MD.forEach((d,di)=>d.a.forEach((a,i)=>{if(a[2]==="t")ALL_TASKS.push(cid(di,i))}));
+const plainName=n=>n.replace(/­/g,"");
+const mondayOf=s=>{const d=parse(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)};
+let P={cells:{},focus:{},reviews:{}}, M={followers:null,at:null}, TASKS=[];
+let tasksLoaded=false, pstore=null, pdirty=false, psaving=false, ptimer=null, tcol=null;
+let mSel=-1, noteOpen=null, pickOpen=false;
+function cellRec(id){return P.cells[id]||(P.cells[id]={})}
+function persistPlan(){pdirty=true;clearTimeout(ptimer);ptimer=setTimeout(flushPlan,500)}
+async function flushPlan(){if(!pstore||psaving||!pdirty)return;psaving=true;pdirty=false;
+  try{await pstore.save(JSON.parse(JSON.stringify(P)))}catch(e){toast("Мандала не сохранилась, повторю");pdirty=true;setTimeout(flushPlan,3000)}
+  psaving=false;if(pdirty)flushPlan()}
+function initPlan(db){
+  if(!db){try{const r=localStorage.getItem("lr_plan");if(r)P=Object.assign(P,JSON.parse(r));const t=localStorage.getItem("lr_tasks");if(t)TASKS=JSON.parse(t)}catch(e){}
+    pstore={save:async o=>{try{localStorage.setItem("lr_plan",JSON.stringify(o))}catch(e){}}};tcol=null;tasksLoaded=true;render();return}
+  const pref=db.doc("plan/mandala");
+  pref.get().then(s=>{const raw=s&&s.exists?s.data():null;if(raw)P=Object.assign({cells:{},focus:{},reviews:{}},JSON.parse(JSON.stringify(raw)));pstore={save:o=>pref.set(o)};if(pdirty)flushPlan();render()}).catch(()=>{pstore={save:o=>pref.set(o)};render()});
+  db.doc("plan/metrics").onSnapshot(s=>{const d=s.exists?s.data():null;if(d){M={followers:d.followers??null,at:d.at||null}}render()},()=>{});
+  tcol=db.collection("tasks");
+  tcol.onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache&&!tasksLoaded){}else tasksLoaded=true;TASKS=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
+}
+function saveLocalTasks(){if(!tcol)try{localStorage.setItem("lr_tasks",JSON.stringify(TASKS))}catch(e){}}
+async function setTask(id,data){data=Object.assign({u:Date.now()},data);const i=TASKS.findIndex(t=>t.id===id);if(i>=0)TASKS[i]=Object.assign({},TASKS[i],data);
+  if(tcol){try{await tcol.doc(id).update(data)}catch(e){toast("Задача не сохранилась")}}else saveLocalTasks()}
+async function addTask(text,date,extra){const id="t"+Date.now().toString(36);const doc=Object.assign({text,date,done:false,goal:false,time:"",calendarEventId:null,createdAt:Date.now(),u:Date.now()},extra||{});
+  TASKS.push(Object.assign({id},doc));if(tcol){try{await tcol.doc(id).set(doc)}catch(e){toast("Задача не сохранилась")}}else saveLocalTasks();return id}
+
+/* cell value 0..1 */
+function cellVal(id){
+  const x=cellDef(id);if(!x)return 0;const [,, type,link]=x.def;const r=P.cells[id]||{};const t=today();
+  if(type==="t")return r.done?1:0;
+  if(type==="m")return (r.months||{})[t.slice(0,7)]?1:0;
+  if(link&&link.startsWith("q:")){const q=link.slice(2);let n=0;for(let k=0;k<7;k++){if(questDone(addDays(t,-k),q))n++}return n/7}
+  if(link==="vid3"){const from=addDays(t,-6);return Math.min(1,S.videos.filter(v=>v.steps.pub&&v.steps.pub>=from).length/3)}
+  if(link==="review"){const wk=mondayOf(t),prev=addDays(wk,-7);return P.reviews[wk]?1:P.reviews[prev]?.6:0}
+  const sc=lastReview();return sc?(sc[x.d]||0)/5:0;
+}
+function lastReview(){const ks=Object.keys(P.reviews||{}).sort();return ks.length?P.reviews[ks[ks.length-1]]:null}
+const dirPct=d=>Math.round(MD[d].a.reduce((s,_,i)=>s+cellVal(cid(d,i)),0)/8*100);
+function planXP(){let xp=0;for(const id of Object.keys(P.cells)){const r=P.cells[id],x=cellDef(id);if(!x)continue;
+  if(x.def[2]==="t"&&r.done)xp+=TASK_XP;if(r.months)xp+=Object.keys(r.months).length*MONTH_XP}
+  xp+=Object.keys(P.reviews||{}).length*REVIEW_XP;return xp}
+
+function vMandala(c){
+  const f=M.followers, pct=f?Math.min(1,f/GOAL):0, R=36, C=2*Math.PI*R;
+  let h=`<div class="cap">Мандала · до декабря 2027</div><h1 class="goalh">100K в Инсте<span>200 000 ₽ в месяц <em>с блога</em></span></h1>
+  <div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="#232a3a" stroke-width="8"/>${pct?"":"<!--"}<circle cx="42" cy="42" r="${R}" fill="none" stroke="#ff7a1a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/>${pct?"":"-->"}</svg>
+  <div><div class="cap">Подписчики Инстаграм</div><b class="num">${f?f.toLocaleString("ru-RU"):"—"}</b><div class="s" style="font-size:11px;color:var(--mut);font-weight:600">${f?Math.round(pct*1000)/10+"% от 100 000":"Появится после первого обновления"}${M.at?" · обновлено "+human(M.at):""}</div></div></div>
+  <div class="ms4">${MILES.map(([n,m])=>`<div class="${f&&f>=n?"ok":""}"><b>${n/1000}K</b>${m}</div>`).join("")}</div>
+  <div class="mg" role="grid" aria-label="Мандала 9 на 9">`;
+  for(let b=0;b<9;b++){
+    if(b===4){h+=`<button class="mb${mSel===-1?" on":""}" data-mb="-1" aria-label="Центр">`;
+      for(let k=0;k<9;k++){if(k===4){h+=`<div class="mc gl">100K</div>`;continue}const d=RING8.indexOf(k),p=dirPct(d)/100;h+=`<div class="mc hd" style="--a:0">${MD[d].n}</div>`}
+      h+=`</button>`;continue}
+    const d=RING8.indexOf(b);h+=`<button class="mb${mSel===d?" on":""}" data-mb="${d}" aria-label="${plainName(MD[d].n)}">`;
+    for(let k=0;k<9;k++){if(k===4){h+=`<div class="mc hd">${MD[d].n}</div>`;continue}const i=RING8.indexOf(k),v=cellVal(cid(d,i));h+=`<div class="mc lb${v>.6?" lit":""}" style="--a:${(0.1+0.9*v).toFixed(2)}"><span>${esc(MD[d].a[i][0])}</span></div>`}
+    h+=`</button>`}
+  h+=`</div><div class="legend"><span style="--c:var(--or)">Сделано / держишь</span><span style="--c:rgba(255,122,26,.45)">Частично</span><span style="--c:rgba(255,122,26,.1)">Пока нет</span></div>`;
+  if(mSel<0){h+=`<div class="dir"><div class="cap">8 направлений · нажми на блок</div>${MD.map((d,i)=>`<button class="task" data-mb="${i}"><span class="tx">${plainName(d.n)}</span><span class="num" style="font-weight:800;color:var(--or2)">${dirPct(i)}%</span></button>`).join("")}</div>`;return h}
+  const D=MD[mSel];
+  h+=`<div class="dir"><div class="row"><div><div class="cap">Направление ${mSel+1} из 8 · ${dirPct(mSel)}%</div><h1>${plainName(D.n)}</h1></div><button class="arrow" data-mb="-1" aria-label="Назад к центру">×</button></div><div class="s" style="font-size:12px;color:var(--mut);margin-top:4px">${esc(D.w)}</div>`;
+  D.a.forEach((a,i)=>{const id=cid(mSel,i),r=P.cells[id]||{},v=cellVal(id),[s,full,type,link]=a,mk=today().slice(0,7);
+    let ctrl="",sub="";
+    if(type==="t"){ctrl=`<button class="ck${r.done?" on":""}" data-cell="${id}" aria-label="Отметить задачу"></button>`;sub=r.done?"Готово "+human(r.done):(P.focus.wk===mondayOf(today())&&(P.focus.ids||[]).includes(id)?"В фокусе этой недели":"Разовая задача")}
+    else if(type==="m"){ctrl=`<button class="ck${(r.months||{})[mk]?" on":""}" data-month="${id}" aria-label="Сделано в этом месяце"></button>`;sub=`Раз в месяц · ${(r.months||{})[mk]?"в этом месяце сделано":"в этом месяце ещё нет"}`}
+    else{sub=link&&link.startsWith("q:")?"Привычка · из квеста за 7 дней":link==="vid3"?"Привычка · выложено за 7 дней из 3":link==="review"?"Привычка · по обзорам недели":"Привычка · по оценке в обзоре недели"}
+    h+=`<div class="cell${type==="t"&&r.done?" dn":""}"><div class="top">${ctrl}<div class="t">${esc(full)}<div class="s"><span class="kind">${type==="t"?"задача":type==="m"?"раз в месяц":"база"}</span> · ${sub}</div></div></div>`;
+    if(type==="h")h+=`<div class="meter"><i style="width:${Math.round(v*100)}%"></i></div>`;
+    h+=noteOpen===id?`<textarea data-note="${id}" placeholder="Заметки, ссылки, черновик…" aria-label="Заметки">${esc(r.notes||"")}</textarea><button class="nb" data-noteclose="1">Готово</button>`:`<button class="nb" data-noteopen="${id}">${r.notes?"Заметки · "+esc(r.notes.slice(0,40))+(r.notes.length>40?"…":""):"+ заметка"}</button>`;
+    h+=`</div>`});
+  h+=`<div class="nav2" style="display:flex;gap:8px;margin-top:12px"><button class="arrow" style="flex:1;width:auto" data-mb="${(mSel+7)%8}">← ${plainName(MD[(mSel+7)%8].n)}</button><button class="arrow" style="flex:1;width:auto" data-mb="${(mSel+1)%8}">${plainName(MD[(mSel+1)%8].n)} →</button></div></div>`;
+  return h;
+}
+
+function focusIds(){const wk=mondayOf(today());return P.focus.wk===wk?(P.focus.ids||[]):[]}
+function radar(cur,prev){const W=300,cx=150,cy=150,R=110;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/8;return[cx+Math.cos(a)*R*v/5,cy+Math.sin(a)*R*v/5]};
+  let g=`<svg class="radar" viewBox="-50 -10 400 320" role="img" aria-label="Оценки направлений">`;
+  for(let l=1;l<=5;l++)g+=`<polygon points="${MD.map((_,i)=>pt(i,l).join(",")).join(" ")}" fill="none" stroke="#232a3a"/>`;
+  if(prev)g+=`<polygon points="${MD.map((_,i)=>pt(i,prev[i]||0).join(",")).join(" ")}" fill="none" stroke="#8a93a8" stroke-dasharray="4 4"/>`;
+  if(cur)g+=`<polygon points="${MD.map((_,i)=>pt(i,cur[i]||0).join(",")).join(" ")}" fill="rgba(255,122,26,.25)" stroke="#ff7a1a" stroke-width="2"/>`;
+  MD.forEach((d,i)=>{const [x,y]=pt(i,6.1);g+=`<text x="${x}" y="${y}" fill="#e9ecf3" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">${plainName(d.n)}</text>`});
+  return g+`</svg>`}
+function vWeek(c){
+  const t=today(),wk=mondayOf(t),ids=focusIds();
+  let h=`<div class="cap">Неделя с ${human(wk)}</div><h1>Фокус недели</h1><p class="empty" style="margin-top:6px">База идёт фоном каждый день. Здесь — 1–3 разовые задачи сверху, они появятся во вкладке «Сегодня».</p>`;
+  if(!ids.length)h+=`<p class="empty">Фокус ещё не выбран.</p>`;
+  ids.forEach(id=>{const x=cellDef(id),r=P.cells[id]||{};h+=`<button class="task fc${r.done?" dn":""}" data-cell="${id}"><span class="ck"></span><span class="tx">${esc(x.def[1])}</span></button>`});
+  const open=ALL_TASKS.filter(id=>!(P.cells[id]||{}).done);
+  h+=`<button class="nb" data-pick="1">${pickOpen?"Скрыть список":"Выбрать задачи на неделю"} · осталось ${open.length} из ${ALL_TASKS.length}</button>`;
+  if(pickOpen)h+=`<div class="pick">${open.map(id=>`<button class="${ids.includes(id)?"on":""}" data-focus="${id}">${esc(cellDef(id).def[0])}</button>`).join("")}</div>`;
+  const cur=P.reviews[wk],prevKey=Object.keys(P.reviews).filter(k=>k<wk).sort().pop(),prev=prevKey?P.reviews[prevKey]:null;
+  h+=`<div class="sec"><div class="cap">Воскресный обзор · оцени неделю от 1 до 5</div>`;
+  MD.forEach((d,i)=>{h+=`<div class="rv"><span>${plainName(d.n)}</span><div class="sc">${[1,2,3,4,5].map(v=>`<button class="${cur&&cur[i]===v?"on":""}" data-rv="${i}" data-v="${v}" aria-label="${plainName(d.n)}: ${v}">${v}</button>`).join("")}</div></div>`});
+  h+=radar(cur,prev)+`<div class="legend" style="justify-content:center"><span style="--c:var(--or)">Эта неделя</span>${prev?`<span style="--c:#8a93a8">Прошлая (${human(prevKey)})</span>`:""}</div>`;
+  const low=cur?MD.map((d,i)=>[cur[i]||0,i]).filter(x=>x[0]).sort((a,b)=>a[0]-b[0])[0]:null;
+  if(low&&low[0]<=3)h+=`<div class="banner">Проседает <b>${plainName(MD[low[1]].n)}</b>. Возьми в фокус следующей недели одну задачу оттуда или усиль базу.</div>`;
+  return h+`</div>`;
+}
+function vTasks(s){
+  const t=today(),ids=focusIds();
+  let h="";
+  const fl=ids.filter(id=>!(P.cells[id]||{}).done);
+  if(s===t&&fl.length){h+=`<div class="sec"><div class="cap" style="color:var(--gold)">Фокус недели</div>`;fl.forEach(id=>{h+=`<button class="task fc" data-cell="${id}"><span class="ck"></span><span class="tx">${esc(cellDef(id).def[1])}</span></button>`});h+=`</div>`}
+  const list=TASKS.filter(x=>x.date===s||(s===t&&x.date<t&&!x.done)).sort((a,b)=>(a.done-b.done)||(a.date||"").localeCompare(b.date||"")||(a.createdAt||0)-(b.createdAt||0));
+  h+=`<div class="sec"><div class="cap">Задачи · ${list.filter(x=>x.done).length} / ${list.length}</div>`;
+  list.forEach(x=>{h+=`<button class="task${x.done?" dn":""}" data-task="${esc(x.id)}"><span class="ck"></span><span class="tx">${esc(x.text||"")}</span>${x.date<s&&!x.done?`<span class="dt">${human(x.date)}</span>`:""}</button>`});
+  if(!list.length)h+=`<p class="empty">На ${s===t?"сегодня":human(s)} задач нет.</p>`;
+  h+=`<form class="fin" id="taskForm"><input id="taskText" maxlength="120" placeholder="Новая задача на ${s===t?"сегодня":human(s)}" aria-label="Новая задача"><button type="submit">+</button></form></div>`;
+  if(s===t) h += vSync();
+  if(s===t&&parse(t).getDay()===0&&!P.reviews[mondayOf(t)])h+=`<div class="banner">Воскресенье — время <b>обзора недели</b>. Вкладка «Неделя», 5 минут.</div>`;
+  return h;
+}
+
+
+/* ---------- desktop sync ---------- */
+const WFILE="~/Desktop/Claud/Копилка/kopilka.widget/planner.widget/tasks.json", SYNC_FROM="2026-11-27";
+let DSK=null, syncOn=false, syncState="", installState="", syncing=false, lastSync=null, syncTimer=null;
+async function initDesktop(){
+  try{ DSK = await claude.use("desktop"); }catch(e){ DSK=null; }
+  if(!DSK){ render(); return; }
+  if(DSK.fs){ let st="unavailable"; try{ st = await DSK.permissions.state("full-access"); }catch(e){}
+    syncState = st; if(st==="granted") startSync(); }
+  else { try{ installState = await DSK.install.state(); }catch(e){} }
+  render();
+}
+function startSync(){ if(syncOn) return; syncOn=true; syncState="granted"; syncNow(); syncTimer=setInterval(syncNow,30000); }
+async function syncNow(){
+  if(syncing||!DSK||!DSK.fs) return;
+  if(storageMode==="loading"||!tasksLoaded) return;
+  syncing=true;
+  try{
+    let raw=""; try{ raw = await DSK.fs.readFile(WFILE,"utf8"); }catch(e){ if(!String(e.message).startsWith("ENOENT")) throw e; }
+    let F={tasks:[]}; try{ if(raw) F=JSON.parse(raw); }catch(e){ F={tasks:[]}; }
+    if(!Array.isArray(F.tasks)) F.tasks=[];
+    const fm=new Map(F.tasks.map(t=>[String(t.id),t])), am=new Map(TASKS.map(t=>[t.id,t]));
+    let fileChanged=false;
+    for(const [id,f] of fm){
+      const a=am.get(id);
+      if(a){
+        const differs = !!a.done!==!!f.done || a.text!==f.text || a.date!==f.date;
+        if(!differs) continue;
+        if((f.u||0) > (a.u||0)) await setTask(id,{done:!!f.done,text:String(f.text||""),date:String(f.date||a.date),u:f.u});
+        else { f.done=!!a.done; f.text=a.text; f.date=a.date; f.u=a.u||Date.now(); fileChanged=true; }
+      }else if(String(f.date||"")>=SYNC_FROM && /^[A-Za-z0-9_.~:@+-]{1,120}$/.test(id)){
+        const doc={text:String(f.text||""),date:String(f.date),done:!!f.done,goal:false,time:"",calendarEventId:null,createdAt:Date.now(),u:f.u||Date.now()};
+        TASKS.push(Object.assign({id},doc));
+        if(tcol){ try{ await tcol.doc(id).set(doc); }catch(e){} } else saveLocalTasks();
+      }
+    }
+    const cut=addDays(today(),-7);
+    for(const a of TASKS){ if(!fm.has(a.id) && (a.date||"")>=cut){ F.tasks.push({id:a.id,date:a.date,text:a.text,done:!!a.done,u:a.u||0}); fileChanged=true; } }
+    if(fileChanged){ F.tasks.sort((x,y)=>String(x.date||"").localeCompare(String(y.date||""))); await DSK.fs.writeFile(WFILE, JSON.stringify(F,null,1), "utf8"); }
+    lastSync=new Date(); syncState="granted";
+  }catch(e){ syncState="error"; }
+  syncing=false; render();
+}
+function vSync(){ return ""; }
+
+/* ---------- ui helpers ---------- */
+let tab = "quests", viewDay = null, confirmDel = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function floatXP(el, txt){ const r=el.getBoundingClientRect(); const f=document.createElement("div"); f.className="float"; f.textContent=txt; f.style.left=(r.right-60)+"px"; f.style.top=(r.top+8)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),950); }
+
+function afterChange(el, txt){
+  persist();
+  const c = compute();
+  if(el && txt) floatXP(el, txt);
+  if(c.level > (S.seenLevel||1)){
+    S.seenLevel = c.level; persist();
+    const L=c.level, f=FORMS.find(x=>x[0]===L);
+    $("#luNum").textContent = L;
+    $("#luText").textContent = (f ? "Персонаж изменился: «"+f[1]+"». " : "") + "Ранг: "+rankFor(L)+".";
+    $("#levelup").classList.add("show");
+  }
+  const got = ACH.filter(a=>a[4](c)).map(a=>a[0]);
+  const fresh = got.filter(id=>!(S.seenAch||[]).includes(id));
+  if(fresh.length){ S.seenAch = got; persist(); const a=ACH.find(x=>x[0]===fresh[0]); setTimeout(()=>toast("Достижение: "+a[2]+" "+a[1]), 400); }
+  render();
+}
+
+/* ---------- views ---------- */
+function vQuests(c){
+  const t = today();
+  const minDay = t < START ? t : START;
+  if(!viewDay || viewDay > t) viewDay = t;
+  if(viewDay < minDay) viewDay = minDay;
+  const s = viewDay, pre = s < START, over = false;
+  const r = dayRec(s);
+  const into = c.xp - cum(c.level), need = cum(c.level+1) - cum(c.level);
+  const maxStat = Math.max(...STATS.map(k=>c.stat[k]), 1);
+  const form = formFor(c.level);
+  const dn = t<START?0:seasonDay(t), sn = t<START?1:seasonOf(t);
+  let h = `<div class="row"><div><div class="cap">${t<START?"Старт "+human(START):"Сезон "+sn+" · день "+dn+" / "+DAYS}</div><h1>Life Reset</h1></div>
+    <div class="pill"><span style="color:var(--or)">🔥</span><span class="num">${c.perfectStreak}</span> ${plural(c.perfectStreak,"день","дня","дней")}</div></div>`;
+  if(storageMode==="local") h += `<div class="banner warn">Нет связи с базой — изменения сейчас хранятся только на этом устройстве. Проверь интернет и перезапусти приложение.</div>`;
+  if(t < START) h += `<div class="banner">До старта <b>${diff(START,t)} ${plural(diff(START,t),"день","дня","дней")}</b>. Можешь потренироваться: отметки до ${human(START)} не дают опыта и не штрафуют.</div>`;
+  h += `<div class="hero"><img src="img/stage${form+1}.jpg" alt="Персонаж, стадия ${form+1} из 5">
+    <div class="lvl"><div class="cap">Уровень</div><b class="num">${c.level}</b></div>
+    <div class="rank"><div class="cap">Ранг</div><div class="r">${rankFor(c.level)}</div></div>
+    <div class="stats">${["Сила","Фокус","Дисциплина","Воля","Блог"].map(k=>`<div class="st">${k}<i style="--w:${Math.round(c.stat[k]/maxStat*100)}%"></i><em class="num">${Math.floor(c.stat[k]/100)}</em></div>`).join("")}</div></div>
+  <div><div class="row"><span class="cap">Опыт</span><span class="num" style="font-size:12px;font-weight:800">${into} / ${need} XP</span></div><div class="bar"><div style="width:${Math.min(100,into/need*100)}%"></div></div></div>`;
+  const doneN = DAILY.filter(q=>questDone(s,q.id)).length;
+  h += `<div class="dayswitch"><button class="arrow" data-act="prev" ${s<=minDay?"disabled":""} aria-label="Предыдущий день">‹</button>
+    <span class="cap">${s===t?"Сегодня":human(s)}${!pre?" · день "+seasonDay(s):""} · ${doneN} / ${DAILY.length}</span>
+    <button class="arrow" data-act="next" ${s>=t?"disabled":""} aria-label="Следующий день">›</button></div>`;
+  if(s < t && !pre) h += `<div class="cap" style="margin:2px 0 4px;color:var(--or2)">Правишь прошлый день — пропуски здесь штрафуют на −${PENALTY} XP</div>`;
+  for(const q of DAILY){
+    const done = questDone(s,q.id), miss = !done && s<t && !pre;
+    const st = c.qStreak[q.id];
+    if(q.id==="cig"){
+      const lim = cigLimit(s), n = r.cig||0, overL = n>lim;
+      h += `<div class="q cig ${done?"done":""} ${miss||overL?"miss":""}">
+        <div class="top"><button class="ck" data-q="cig" aria-label="Отметить: уложился в лимит" ${overL?"disabled":""}></button>
+        <div class="t">Сигареты: <span class="num">${n} / ${lim}</span><div class="s">${overL?"Лимит превышен — квест сгорел":"Лимит на день · отметь вечером, если уложился"} · Воля${st?" · 🔥 "+st:""}</div></div><div class="x">+${q.xp}</div></div>
+        <div class="ctr"><button data-cig="-1" aria-label="Минус одна">−</button><div class="val num ${overL?"over":""}">${n}</div><button data-cig="1" aria-label="Плюс одна">+</button></div>
+        <div class="pips">${Array.from({length:Math.max(lim,n,1)},(_,i)=>`<i class="${i<n?(i<lim?"u":"o"):""}"></i>`).join("")}</div></div>`;
+    }else{
+      let sub = q.stat + (st?" · 🔥 "+st+" "+plural(st,"день","дня","дней"):"");
+      let title = q.t;
+      if(q.id==="sport") sub = "по "+reps(s)+" повторений · " + sub;
+      h += `<button class="q ${done?"done":""} ${miss?"miss":""}" data-q="${q.id}"><span class="ck"></span><span class="t">${title}<span class="s" style="display:block">${sub}</span></span><span class="x">+${q.xp}</span></button>`;
+    }
+  }
+  h += vTasks(s);
+  return h;
+}
+
+function vBlog(c){
+  const t = today(), d = parse(t);
+  let h = `<div class="cap">Блог · ${MONTHS_NOM[d.getMonth()]}</div><h1 class="num">Видео ${c.monthPub} / ${VIDEO_GOAL}</h1>
+    <div class="bar" style="margin-top:12px"><div style="width:${Math.min(100,c.monthPub/VIDEO_GOAL*100)}%"></div></div>
+    <div class="cap" style="margin-top:8px">+${STEP_XP} XP за шаг · +${PUB_BONUS} за публикацию</div>
+    <form class="add" id="addForm"><input id="vidTitle" maxlength="80" placeholder="Название нового видео" aria-label="Название нового видео"><button type="submit">Добавить</button></form>`;
+  const list = [...S.videos].sort((a,b)=>(!!a.steps.pub - !!b.steps.pub) || (b.created||"").localeCompare(a.created||""));
+  if(!list.length) h += `<p class="empty">Пока пусто. Добавь первое видео — дальше отмечай шаги по мере работы: идея, сценарий, съёмка, монтаж, публикация.</p>`;
+  for(const v of list){
+    const pub = !!v.steps.pub, earned = STEPS.filter(([k])=>v.steps[k]).length*STEP_XP + (pub?PUB_BONUS:0);
+    h += `<div class="vid ${pub?"pub":""}"><div class="row"><span class="tt">${esc(v.title)}</span>${pub?`<span class="tag g">Выложено ${human(v.steps.pub)}</span>`:`<span class="tag" style="color:var(--or2)">+${earned} XP</span>`}</div>
+      <div class="steps">${STEPS.map(([k,l])=>`<button class="${v.steps[k]?"ok":""}" data-step="${k}" data-vid="${v.id}">${l}</button>`).join("")}</div>
+      <div style="margin-top:8px">${confirmDel===v.id?`<div class="confirm">Удалить видео и его опыт? <button data-delyes="${v.id}">Удалить</button><button data-delno="1">Отмена</button></div>`:`<button class="del" data-del="${v.id}">Удалить</button>`}</div></div>`;
+  }
+  return h;
+}
+
+function vProgress(c){
+  const t = today();
+  const SS = seasonStart(t<START?1:seasonOf(t));
+  let h = `<div class="cap">Прогресс · сезон ${t<START?1:seasonOf(t)}</div><h1>${DAYS} дней · с ${human(SS)}</h1><div class="grid66">`;
+  for(let i=0;i<DAYS;i++){
+    const s = addDays(SS,i); let cls="";
+    if(s<=t){ const n = DAILY.filter(q=>questDone(s,q.id)).length; cls = n===DAILY.length?"f":n>0?"p":(s<t?"m":""); }
+    h += `<i class="${cls} ${s===t?"today":""}" title="День ${i+1}"></i>`;
+  }
+  h += `</div><div class="legend"><span style="--c:var(--or)">Все квесты</span><span style="--c:rgba(255,122,26,.42)">Часть</span><span style="--c:rgba(255,77,94,.7)">Пропуск</span><span style="--c:#1a1f2c">Впереди</span></div>`;
+  const pct = c.possible ? Math.round(c.doneTotal/c.possible*100) : 0;
+  h += `<div class="tiles"><div class="tile"><div class="cap">Выполнено</div><div class="big num">${pct}<small>%</small></div></div>
+    <div class="tile"><div class="cap">Серия / лучшая</div><div class="big num">${c.perfectStreak}<small> / ${c.perfectBest}</small></div></div>
+    <div class="tile"><div class="cap">Опыт всего</div><div class="big num">${c.xp}</div></div>
+    <div class="tile"><div class="cap">Видео выложено</div><div class="big num">${c.published}</div></div></div>`;
+  h += `<div class="sec"><div class="cap">Опыт по дням</div><canvas class="chart" id="chart" aria-label="График опыта по дням"></canvas></div>`;
+  const curW = t<START?1:Math.min(10,weekOf(t));
+  h += `<div class="sec"><div class="row"><span class="cap">Сигареты · лимит на день</span><span class="num" style="font-weight:800">сегодня ${(S.days[t]||{}).cig||0} / ${t<START?20:cigLimit(t)}</span></div><div class="sched">`;
+  for(let w=1;w<=10;w++){ const lim = w===10?0:20-2*(w-1); h += `<div class="${w===curW?"cur":""}">н${w}<b>${lim}</b></div>`; }
+  h += `</div></div><div class="sec"><div class="cap">Серии по квестам · сейчас / лучшая</div><div class="qstreaks">`;
+  for(const q of DAILY) h += `<div class="qs"><span>${q.t}</span><span class="num">${c.qStreak[q.id]} / ${c.qBest[q.id]}</span></div>`;
+  h += `</div></div>`;
+  h += `<div class="sec"><div class="cap">Перенос данных</div><p class="empty" style="margin-top:6px">Экспорт копирует весь прогресс: квесты, видео, мандалу, обзоры, задачи. Импорт заменяет текущие данные скопированными.</p>
+    <button class="task" data-export="1"><span class="tx">Экспорт — скопировать данные</span></button>
+    <div class="cell"><textarea id="impText" placeholder="Вставь сюда скопированные данные" aria-label="Данные для импорта"></textarea><button class="nb" data-import="1">Импортировать</button></div></div>`;
+  return h;
+}
+
+function vRewards(c){
+  const form = formFor(c.level);
+  let h = `<div class="cap">Награды</div><h1>${rankFor(c.level)} · ур. ${c.level}</h1>
+  <div class="sec"><div class="cap">Форма персонажа</div><div class="forms">`;
+  FORMS.forEach(([L,n],i)=>{ h += `<figure class="${i<=form?"":"lock"} ${i===form?"cur":""}"><img src="img/stage${i+1}.jpg" alt="Стадия ${i+1}"><figcaption>${i<=form?n:"ур. "+L}</figcaption></figure>`; });
+  h += `</div></div><div class="sec"><div class="cap">Ранги</div><div class="ranks">`;
+  RANKS.forEach(([L,n],i)=>{ const next = RANKS[i+1]; const cur = c.level>=L && (!next || c.level<next[0]);
+    h += `<div class="rk ${cur?"cur":""} ${c.level<L?"lock":""}"><span>${n}</span><small>с ${L} уровня</small></div>`; });
+  const got = ACH.filter(a=>a[4](c));
+  h += `</div></div><div class="sec"><div class="cap">Достижения · ${got.length} / ${ACH.length}</div><div class="achs">`;
+  for(const a of ACH){ const on = a[4](c); h += `<div class="ach ${on?"on":"lock"}"><div class="ic">${a[1]}</div><div><b>${a[2]}</b><small>${a[3]}</small></div></div>`; }
+  h += `</div></div>`;
+  return h;
+}
+
+function drawChart(c){
+  const cv = $("#chart"); if(!cv) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio||1;
+  cv.width = W*dpr; cv.height = H*dpr; const g = cv.getContext("2d"); g.scale(dpr,dpr);
+  const data = c.daily.slice(-21);
+  g.font = "600 10px Manrope, sans-serif"; g.fillStyle = "#8a93a8";
+  if(!data.length){ g.fillText("Появится после старта, "+human(START), 0, H/2); return; }
+  const max = DAILY.reduce((a,q)=>a+q.xp,0), min = -DAILY.length*PENALTY, y = v => 8 + (max - v)/(max-min)*(H-24);
+  g.strokeStyle = "#232a3a"; g.lineWidth = 1;
+  [0,max].forEach(v=>{ g.beginPath(); g.moveTo(0,y(v)); g.lineTo(W,y(v)); g.stroke(); });
+  g.fillText(String(max), W-22, y(max)-3); g.fillText("0", W-10, y(0)-3);
+  const bw = Math.min(14,(W-30)/data.length-3);
+  data.forEach((d,i)=>{ const x = i*(bw+3); const top = y(Math.max(0,d.xp)), bot = y(Math.min(0,d.xp));
+    g.fillStyle = d.xp<0 ? "#ff4d5e" : (d.n===DAILY.length ? "#ff7a1a" : "rgba(255,122,26,.5)");
+    g.fillRect(x, top, bw, Math.max(2,bot-top)); });
+}
+
+function render(){
+  const c = compute();
+  const v = $("#view");
+  v.innerHTML = tab==="quests"?vQuests(c):tab==="mandala"?vMandala(c):tab==="week"?vWeek(c):tab==="blog"?vBlog(c):tab==="progress"?vProgress(c):vRewards(c);
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  if(tab==="progress") requestAnimationFrame(()=>drawChart(c));
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.tab){ tab = b.dataset.tab; confirmDel = null; render(); window.scrollTo(0,0); return; }
+  if(b.id==="luClose"){ $("#levelup").classList.remove("show"); return; }
+  if(b.dataset.act==="prev"){ viewDay = addDays(viewDay,-1); render(); return; }
+  if(b.dataset.act==="next"){ viewDay = addDays(viewDay,1); render(); return; }
+  if(b.dataset.q){
+    const s = viewDay, r = dayRec(s), id = b.dataset.q, q = DAILY.find(x=>x.id===id);
+    if(id==="cig" && (r.cig||0) > cigLimit(s)) return;
+    r.q[id] = !r.q[id];
+    afterChange(b, r.q[id] && s>=START ? "+"+q.xp+" XP" : null); return;
+  }
+  if(b.dataset.cig){
+    const r = dayRec(viewDay); r.cig = Math.max(0,(r.cig||0)+Number(b.dataset.cig));
+    if(r.cig > cigLimit(viewDay) && r.q.cig){ r.q.cig = false; toast("Лимит превышен — квест сгорел"); }
+    afterChange(null,null); return;
+  }
+  if(b.dataset.step){
+    const v = S.videos.find(x=>x.id===b.dataset.vid); if(!v) return; const k = b.dataset.step;
+    v.steps[k] = v.steps[k] ? null : today();
+    afterChange(b, v.steps[k] ? "+"+(k==="pub"?STEP_XP+PUB_BONUS:STEP_XP)+" XP" : null); return;
+  }
+  if(b.dataset.mb!==undefined){ mSel = +b.dataset.mb; noteOpen=null; render(); if(mSel>=0){ const d=document.querySelector(".dir"); d&&d.scrollIntoView({behavior:"smooth",block:"start"}); } return; }
+  if(b.dataset.cell){ const r=cellRec(b.dataset.cell); r.done = r.done?null:today(); persistPlan(); afterChange(b, r.done?"+"+TASK_XP+" XP":null); return; }
+  if(b.dataset.month){ const r=cellRec(b.dataset.month), mk=today().slice(0,7); r.months=r.months||{}; if(r.months[mk]) delete r.months[mk]; else r.months[mk]=today(); persistPlan(); afterChange(b, r.months[mk]?"+"+MONTH_XP+" XP":null); return; }
+  if(b.dataset.noteopen){ noteOpen=b.dataset.noteopen; render(); const ta=document.querySelector("textarea[data-note]"); ta&&ta.focus(); return; }
+  if(b.dataset.noteclose){ noteOpen=null; render(); return; }
+  if(b.dataset.pick){ pickOpen=!pickOpen; render(); return; }
+  if(b.dataset.focus){ const wk=mondayOf(today()); let ids=focusIds().slice(); const id=b.dataset.focus;
+    if(ids.includes(id)) ids=ids.filter(x=>x!==id); else { if(ids.length>=3){ toast("В фокусе максимум 3 задачи"); return; } ids.push(id); }
+    P.focus={wk,ids}; persistPlan(); render(); return; }
+  if(b.dataset.rv!==undefined){ const wk=mondayOf(today()), first=!P.reviews[wk]; const arr=(P.reviews[wk]||[0,0,0,0,0,0,0,0]).slice(); arr[+b.dataset.rv]=+b.dataset.v; P.reviews[wk]=arr; persistPlan(); afterChange(b, first?"+"+REVIEW_XP+" XP":null); return; }
+  if(b.dataset.task){ const x=TASKS.find(t=>t.id===b.dataset.task); if(!x) return; setTask(x.id,{done:!x.done}); afterChange(b, null); return; }
+  if(b.dataset.sync){ (async()=>{ try{ if(syncState==="denied"){ await DSK.permissions.manage(); } const r=await DSK.permissions.request(["full-access"]); syncState=r["full-access"]; if(syncState==="granted") startSync(); else render(); }catch(e){ toast("Не удалось включить доступ к файлам"); } })(); return; }
+  if(b.dataset.install){ DSK.install.request().then(r=>{ if(r==="installed") toast("Устанавливается — открой Life Reset из Dock"); }).catch(()=>toast("Установка не удалась")); return; }
+  if(b.dataset.export){ const json=JSON.stringify({v:1,S,P,TASKS}); const done=()=>toast("Скопировано — вставь в новом приложении");
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(done).catch(()=>{ $("#impText").value=json; toast("Скопируй текст из поля ниже"); });
+    else { $("#impText").value=json; toast("Скопируй текст из поля ниже"); } return; }
+  if(b.dataset.import){ let d; try{ d=JSON.parse($("#impText").value); }catch(e){ toast("Не похоже на данные экспорта"); return; }
+    if(!d||!d.S||!d.S.days){ toast("Не похоже на данные экспорта"); return; }
+    S=Object.assign({v:1,days:{},videos:[],seenLevel:1,seenAch:[]},d.S); P=Object.assign({cells:{},focus:{},reviews:{}},d.P||{}); persist(); persistPlan();
+    (async()=>{ for(const t of (d.TASKS||[])){ if(!t||!t.id) continue; const {id,...doc}=t; const i=TASKS.findIndex(x=>x.id===id); if(i>=0) TASKS[i]=t; else TASKS.push(t);
+      if(tcol){ try{ await tcol.doc(String(id)).set(doc); }catch(e){} } } saveLocalTasks(); toast("Данные перенесены"); render(); })(); return; }
+  if(b.dataset.del){ confirmDel = b.dataset.del; render(); return; }
+  if(b.dataset.delno){ confirmDel = null; render(); return; }
+  if(b.dataset.delyes){ S.videos = S.videos.filter(x=>x.id!==b.dataset.delyes); confirmDel = null; afterChange(null,null); return; }
+});
+document.addEventListener("input", e=>{
+  const ta=e.target.closest("textarea[data-note]"); if(!ta) return; cellRec(ta.dataset.note).notes = ta.value.slice(0,4000); persistPlan();
+});
+document.addEventListener("submit", e=>{
+  if(e.target.id==="taskForm"){ e.preventDefault(); const inp=$("#taskText"), tx=inp.value.trim(); if(!tx){ inp.focus(); return; } addTask(tx, viewDay||today()).then(()=>render()); inp.value=""; render(); return; }
+  if(e.target.id!=="addForm") return; e.preventDefault();
+  const inp = $("#vidTitle"), title = inp.value.trim(); if(!title){ inp.focus(); return; }
+  S.videos.push({id:"v"+Date.now().toString(36), title, created:today(), steps:{}});
+  afterChange(null,null);
+});
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") render(); else { flush(); flushPlan(); } });
+window.addEventListener("resize", ()=>{ if(tab==="progress") drawChart(compute()); });
+
+KEY=getKey();
+if(KEY) render();
+if(KEY){ initStorage(); }
+else { document.getElementById("nav").style.display="none"; document.getElementById("view").innerHTML=vSetup();
+  document.getElementById("keyForm").addEventListener("submit",e=>{ e.preventDefault(); const v=document.getElementById("keyInput").value.trim();
+    if(!/^[A-Za-z0-9]{24,64}$/.test(v)){ toast("Ключ не подходит"); return; } try{ localStorage.setItem("lr_key",v); }catch(err){} location.reload(); }); }
+</script>
+</body>
+</html>
