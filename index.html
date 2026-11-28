@@ -237,7 +237,15 @@ const DAILY = [
   {id:"water",   t:"Вода", xp:10, stat:"Здоровье"},
   {id:"cig",     t:"Сигареты в лимите", xp:30, stat:"Воля"},
   {id:"plan",    t:"План дел на завтра", xp:15, stat:"Ясность"},
+  {id:"stories", t:"3 сторис", xp:15, stat:"Блог", from:"2026-11-28"},
+  {id:"threads", t:"Тредс: 1–2 поста", xp:15, stat:"Блог", from:"2026-11-28"},
+  {id:"steps",   t:"8–10 тысяч шагов", xp:15, stat:"Здоровье", from:"2026-11-28"},
+  {id:"sleep",   t:"Сон 7–8 часов", xp:15, stat:"Здоровье", from:"2026-11-28"},
+  {id:"food",    t:"Белок в каждый приём пищи", xp:15, stat:"Здоровье", from:"2026-11-28"},
+  {id:"noalc",   t:"Без алкоголя", xp:15, stat:"Воля", from:"2026-11-28"},
 ];
+const qOn = (q,s) => !q.from || s >= q.from;
+const dayQ = s => DAILY.filter(q=>qOn(q,s));
 const STATS = ["Сила","Фокус","Дисциплина","Воля","Ясность","Здоровье","Блог"];
 const PENALTY = 10, STEP_XP = 20, PUB_BONUS = 50;
 const STEPS = [["idea","Идея"],["script","Сценарий"],["shoot","Съёмка"],["edit","Монтаж"],["pub","Выложил"]];
@@ -335,13 +343,14 @@ function compute(){
   const end = t < START ? null : t;
   if(end){
     for(let s=START; s<=end; s=addDays(s,1)){
-      let gx = 0, n = 0;
+      let gx = 0, n = 0; const tot = dayQ(s).length;
       for(const q of DAILY){
+        if(!qOn(q,s)) continue;
         possible++;
         if(questDone(s,q.id)){ gx += q.xp; stat[q.stat] += q.xp; n++; doneTotal++; }
         else if(s < t){ gx -= PENALTY; }
       }
-      xp += gx; daily.push({s, xp:gx, n});
+      xp += gx; daily.push({s, xp:gx, n, tot});
     }
   }
   let published = 0, monthPub = 0; const mon = t.slice(0,7);
@@ -353,7 +362,7 @@ function compute(){
   xp = Math.max(0, xp);
   const level = levelFor(xp);
   // streaks
-  const perfect = s => DAILY.every(q=>questDone(s,q.id));
+  const perfect = s => dayQ(s).every(q=>questDone(s,q.id));
   const streak = (fn) => { if(!end) return 0; let s = fn(end) ? end : addDays(end,-1), c=0; while(s>=START && fn(s)){ c++; s=addDays(s,-1);} return c; };
   const best = (fn) => { if(!end) return 0; let b=0,c=0; for(let s=START;s<=end;s=addDays(s,1)){ if(fn(s)){c++;b=Math.max(b,c);} else c=0; } return b; };
   const qStreak = {}, qBest = {}, qCount = {};
@@ -362,7 +371,7 @@ function compute(){
   let zeroCig = 0; if(end) for(let s=START;s<=end;s=addDays(s,1)){ const r=S.days[s]; if(r && r.q.cig && (r.cig||0)===0) zeroCig++; }
   return {xp, level, stat, daily, doneTotal, possible, perfectStreak:streak(perfect), perfectBest:best(perfect),
     qStreak, qBest, qCount, published, monthPub, end, zeroCig,
-    perfectDays: daily.filter(d=>d.n===DAILY.length).length};
+    perfectDays: daily.filter(d=>d.n===d.tot).length};
 }
 const cum = L => 100*(L-1) + 25*(L-1)*(L-2);
 function levelFor(xp){ let L=1; while(cum(L+1) <= xp) L++; return L; }
@@ -411,8 +420,8 @@ const MD = [
   ["Сезоны как сюжет","Сезоны формы как сквозной сюжет блога","h"],
   ["Переснять лучшее","Лучшие ролики переснимать в новом виде через 2–3 месяца","m"]]},
  {n:"Аудито\u00ADрия",w:"100K в Инстаграме плюс Тредс и ВК.",a:[
-  ["Тредс","1–2 поста в Тредс каждый день","h"],
-  ["3 сторис","3 сторис в день","h"],
+  ["Тредс","1–2 поста в Тредс каждый день","h","q:threads"],
+  ["3 сторис","3 сторис в день","h","q:stories"],
   ["ВК","Каждый рилс — кросспостом в ВК","h"],
   ["Ответы за час","Отвечать на все комментарии в первый час после публикации","h"],
   ["Коллабы","2 коллаборации в месяц с блогерами — с апреля","m"],
@@ -449,11 +458,11 @@ const MD = [
  {n:"Форма",w:"Весь год, сезонами по 66 дней.",a:[
   ["Сезоны","Сезоны по 66 дней, около 5 за год, у каждого своя цель","h"],
   ["Тренировка","Тренировка каждый день","h","q:sport"],
-  ["Шаги","8–10 тысяч шагов в день","h"],
-  ["Сон","Сон 7–8 часов","h"],
+  ["Шаги","8–10 тысяч шагов в день","h","q:steps"],
+  ["Сон","Сон 7–8 часов","h","q:sleep"],
   ["Сигареты","Сигареты в лимите, лимит снижать каждый сезон","h","q:cig"],
-  ["Белок","Белок в каждый приём пищи, правило тарелки","h"],
-  ["Без алкоголя","Без алкоголя до Нового года, дальше своё правило","h"],
+  ["Белок","Белок в каждый приём пищи, правило тарелки","h","q:food"],
+  ["Без алкоголя","Без алкоголя до Нового года, дальше своё правило","h","q:noalc"],
   ["Талия","Замер талии раз в неделю","h"]]},
  {n:"Деньги",w:"Копить спокойно и видеть, сколько зарабатываешь.",a:[
   ["Копилка ПК","Копилка на ПК: 10 000 ₽ в месяц до марта, около 17 000 ₽ после","m"],
@@ -680,12 +689,13 @@ function vQuests(c){
     <div class="rank"><div class="cap">Ранг</div><div class="r">${rankFor(c.level)}</div></div>
     <div class="stats">${["Сила","Фокус","Дисциплина","Воля","Блог"].map(k=>`<div class="st">${k}<i style="--w:${Math.round(c.stat[k]/maxStat*100)}%"></i><em class="num">${Math.floor(c.stat[k]/100)}</em></div>`).join("")}</div></div>
   <div><div class="row"><span class="cap">Опыт</span><span class="num" style="font-size:12px;font-weight:800">${into} / ${need} XP</span></div><div class="bar"><div style="width:${Math.min(100,into/need*100)}%"></div></div></div>`;
-  const doneN = DAILY.filter(q=>questDone(s,q.id)).length;
+  const doneN = dayQ(s).filter(q=>questDone(s,q.id)).length;
   h += `<div class="dayswitch"><button class="arrow" data-act="prev" ${s<=minDay?"disabled":""} aria-label="Предыдущий день">‹</button>
-    <span class="cap">${s===t?"Сегодня":human(s)}${!pre?" · день "+seasonDay(s):""} · ${doneN} / ${DAILY.length}</span>
+    <span class="cap">${s===t?"Сегодня":human(s)}${!pre?" · день "+seasonDay(s):""} · ${doneN} / ${dayQ(s).length}</span>
     <button class="arrow" data-act="next" ${s>=t?"disabled":""} aria-label="Следующий день">›</button></div>`;
   if(s < t && !pre) h += `<div class="cap" style="margin:2px 0 4px;color:var(--or2)">Правишь прошлый день — пропуски здесь штрафуют на −${PENALTY} XP</div>`;
   for(const q of DAILY){
+    if(!qOn(q,s)) continue;
     const done = questDone(s,q.id), miss = !done && s<t && !pre;
     const st = c.qStreak[q.id];
     if(q.id==="cig"){
@@ -729,7 +739,7 @@ function vProgress(c){
   let h = `<div class="cap">Прогресс · сезон ${t<START?1:seasonOf(t)}</div><h1>${DAYS} дней · с ${human(SS)}</h1><div class="grid66">`;
   for(let i=0;i<DAYS;i++){
     const s = addDays(SS,i); let cls="";
-    if(s<=t){ const n = DAILY.filter(q=>questDone(s,q.id)).length; cls = n===DAILY.length?"f":n>0?"p":(s<t?"m":""); }
+    if(s<=t){ const dq = dayQ(s), n = dq.filter(q=>questDone(s,q.id)).length; cls = n===dq.length?"f":n>0?"p":(s<t?"m":""); }
     h += `<i class="${cls} ${s===t?"today":""}" title="День ${i+1}"></i>`;
   }
   h += `</div><div class="legend"><span style="--c:var(--or)">Все квесты</span><span style="--c:rgba(255,122,26,.42)">Часть</span><span style="--c:rgba(255,77,94,.7)">Пропуск</span><span style="--c:#1a1f2c">Впереди</span></div>`;
@@ -779,7 +789,7 @@ function drawChart(c){
   g.fillText(String(max), W-22, y(max)-3); g.fillText("0", W-10, y(0)-3);
   const bw = Math.min(14,(W-30)/data.length-3);
   data.forEach((d,i)=>{ const x = i*(bw+3); const top = y(Math.max(0,d.xp)), bot = y(Math.min(0,d.xp));
-    g.fillStyle = d.xp<0 ? "#ff4d5e" : (d.n===DAILY.length ? "#ff7a1a" : "rgba(255,122,26,.5)");
+    g.fillStyle = d.xp<0 ? "#ff4d5e" : (d.n===d.tot ? "#ff7a1a" : "rgba(255,122,26,.5)");
     g.fillRect(x, top, bw, Math.max(2,bot-top)); });
 }
 
