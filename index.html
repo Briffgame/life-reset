@@ -84,6 +84,7 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 /* blog */
 .vid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
 .vid .tt{font-weight:800;font-size:15px;line-height:1.3}
+.vid-note{display:block;width:100%;min-height:54px;resize:vertical;box-sizing:border-box;margin-top:9px;padding:9px 10px;border-radius:10px;background:#0e111a;border:1px solid var(--line);color:var(--txt);font:600 12px/1.45 var(--body)}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
 .steps button{text-align:center;font-size:10.5px;font-weight:800;padding:9px 0;border-radius:10px;background:#0e111a;border:1px solid var(--line);color:var(--mut)}
 .steps button.ok{background:rgba(255,122,26,.15);border-color:var(--or);color:var(--or2)}
@@ -821,6 +822,7 @@ function vBlog(c){
   for(const v of list){
     const pub = !!v.steps.pub, earned = STEPS.filter(([k])=>v.steps[k]).length*STEP_XP + (pub?PUB_BONUS:0);
     h += `<div class="vid ${pub?"pub":""}"><div class="row"><span class="tt">${esc(v.title)}</span>${pub?`<span class="tag g">Выложено ${human(v.steps.pub)}</span>`:`<span class="tag" style="color:var(--or2)">+${earned} XP</span>`}</div>
+      <textarea class="vid-note" data-vid-note="${esc(v.id)}" maxlength="280" rows="2" placeholder="Короткая заметка к идее">${esc(v.note||"")}</textarea>
       <div class="steps">${STEPS.map(([k,l])=>`<button class="${v.steps[k]?"ok":""}" data-step="${k}" data-vid="${v.id}">${l}</button>`).join("")}</div>
       <div style="margin-top:8px">${confirmDel===v.id?`<div class="confirm">Удалить видео и его опыт? <button data-delyes="${v.id}">Удалить</button><button data-delno="1">Отмена</button></div>`:`<button class="del" data-del="${v.id}">Удалить</button>`}</div></div>`;
   }
@@ -997,6 +999,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.delyes){ S.videos = S.videos.filter(x=>x.id!==b.dataset.delyes); confirmDel = null; afterChange(null,null); return; }
 });
 document.addEventListener("input", e=>{
+  const va=e.target.closest("textarea[data-vid-note]"); if(va){ const v=S.videos.find(x=>x.id===va.dataset.vidNote); if(v){ v.note=va.value.slice(0,280); persist(); } return; }
   const ta=e.target.closest("textarea[data-note]"); if(!ta) return; cellRec(ta.dataset.note).notes = ta.value.slice(0,4000); persistPlan();
 });
 document.addEventListener("submit", e=>{
