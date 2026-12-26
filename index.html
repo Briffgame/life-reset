@@ -98,6 +98,11 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 .confirm{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--bad)}
 .confirm button{padding:4px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px}
 .empty{color:var(--mut);font-size:13px;margin-top:14px;line-height:1.5}
+@media (max-width:759px){
+  .add input,.vid-note{font-size:16px}
+  .steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .steps button{min-width:0;padding:8px 1px;font-size:9px;overflow-wrap:anywhere}
+}
 
 /* progress */
 .grid66{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:12px}
