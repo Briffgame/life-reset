@@ -225,6 +225,13 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 .overview-card .ov-value{font:800 clamp(20px,3vw,30px) var(--display);margin-top:8px;color:var(--txt);font-variant-numeric:tabular-nums}
 .overview-card .ov-foot{font-size:11px;color:var(--mut);font-weight:700;margin-top:6px}
 .overview-card .ov-value em{font:700 12px var(--body);font-style:normal;color:var(--mut)}
+.savings-panel{background:radial-gradient(100% 140% at 100% 0%,rgba(36,217,185,.25),transparent 62%),linear-gradient(145deg,#123c4b,#152333);border-color:rgba(66,220,190,.3)}
+.savings-main{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:3px}
+.savings-main strong{font:800 clamp(24px,3vw,32px) var(--display);font-variant-numeric:tabular-nums;color:#eafbf7}
+.savings-main span{font:800 12px var(--display);color:#5be0c0;background:rgba(39,215,177,.12);border:1px solid rgba(39,215,177,.24);border-radius:999px;padding:5px 9px}
+.savings-sub{font-size:11px;color:#a7c0c5;font-weight:700;margin-top:5px}
+.savings-panel .bar{background:rgba(9,22,32,.65);border-color:rgba(125,211,207,.14)}
+.savings-panel .bar div{background:linear-gradient(90deg,#18cfae,#65dfcb);box-shadow:0 0 12px rgba(30,207,176,.4)}
 .overview-layout{display:grid;gap:12px;margin-top:14px}
 .overview-panel{min-width:0;background:linear-gradient(145deg,rgba(20,29,44,.96),rgba(16,21,32,.98));border:1px solid var(--line);border-radius:18px;padding:15px}
 .overview-panel h2{font:700 13px var(--display);letter-spacing:.02em;margin-bottom:12px}
@@ -311,6 +318,7 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 const DEFAULT_START = "2026-12-21";
 let START = DEFAULT_START;
 const DAYS = 66, VIDEO_GOAL = 12;
+const PC_SAVINGS = {saved:14953,goal:290000};
 const DAILY = [
   {id:"nophone", t:"30 минут без телефона с утра", xp:20, stat:"Фокус"},
   {id:"planday", t:"Составить план на день", xp:15, stat:"Ясность"},
@@ -849,6 +857,7 @@ function vProgress(c){
 
 function vOverview(c){
   const t=today(), shown=t<START?START:t, day=t<START?0:seasonDay(t), pct=c.possible?Math.round(c.doneTotal/c.possible*100):0;
+  const savingsPct=Math.min(100,PC_SAVINGS.saved/PC_SAVINGS.goal*100), money=n=>Math.round(n).toLocaleString("ru-RU").replace(/\u00a0/g," ")+" ₽";
   const lastWeek=Object.keys(P.reviews||{}).sort().pop(), review=lastWeek?P.reviews[lastWeek]:null;
   const recent=TASKS.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
   let h=`<section class="overview-banner"><div class="copy"><div class="cap">ОБЩАЯ СВОДКА · СЕЗОН ${t<START?1:seasonOf(t)}</div><h1>${day?`Ты на ${day}-м дне`:"Готовься к старту"}</h1><p>${day?`До конца сезона осталось ${DAYS-day} дней · начался ${human(START)}`:"Новый сезон начнётся сегодня"}</p></div><img src="img/stage${formFor(c.level)+1}.jpg" alt="Персонаж, стадия ${formFor(c.level)+1} из 5"></section>
@@ -871,6 +880,7 @@ function vOverview(c){
   h+=`<div class="overview-actions"><button data-tab="mandala">Открыть мандалу →</button><button data-tab="week">Фокус недели →</button></div></section>
       </div>
       <div>
+        <section class="overview-panel savings-panel"><div class="row"><h2>Копилка · Игровой ПК</h2><span aria-hidden="true">💻</span></div><div class="savings-main"><strong>${money(PC_SAVINGS.saved)}</strong><span>${savingsPct<10&&savingsPct>0?savingsPct.toFixed(1):Math.floor(savingsPct)}%</span></div><div class="savings-sub">из ${money(PC_SAVINGS.goal)} · осталось ${money(Math.max(0,PC_SAVINGS.goal-PC_SAVINGS.saved))}</div><div class="bar"><div style="width:${savingsPct}%"></div></div></section>
         <section class="overview-panel"><div class="row"><h2>Сегодняшний фокус</h2><span class="cap">${dayQ(shown).filter(q=>questDone(shown,q.id)).length} / ${dayQ(shown).length}</span></div><div class="bar"><div style="width:${Math.round(dayQ(shown).filter(q=>questDone(shown,q.id)).length/Math.max(1,dayQ(shown).length)*100)}%"></div></div><div class="overview-actions"><button data-tab="quests">Перейти к квестам →</button></div></section>
         <section class="overview-panel sec"><h2>Последние задачи</h2>`;
   if(recent.length) recent.forEach(x=>{h+=`<div class="task${x.done?" dn":""}"><button class="ck" data-task="${esc(x.id)}" aria-label="${x.done?"Снять отметку":"Отметить выполненной"}"></button><span class="tx">${esc(x.text||"")}</span><span class="dt">${human(x.date||t)}</span></div>`});
