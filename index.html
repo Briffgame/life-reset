@@ -397,6 +397,12 @@ async function initStorage(){
     const raw=snap.exists?snap.data():null;
     if(raw&&raw.days){ S=Object.assign(S,JSON.parse(JSON.stringify(raw))); if(/^\d{4}-\d{2}-\d{2}$/.test(S.seasonStart||"")) START=S.seasonStart; }
     store={save:obj=>ref.set(obj)};
+    ref.onSnapshot(s=>{
+      if(!s.exists||!s.data()||!s.data().days||s.metadata?.hasPendingWrites||dirty||saving) return;
+      S=Object.assign({v:1,days:{},videos:[],seenLevel:1,seenAch:[]},JSON.parse(JSON.stringify(s.data())));
+      START=/^\d{4}-\d{2}-\d{2}$/.test(S.seasonStart||"")?S.seasonStart:DEFAULT_START;
+      render();
+    },()=>{});
     storageMode="cloud"; if(dirty) flush();
     initPlan(db);
   }catch(e){ if(!done){ done=true; clearTimeout(timeout); useLocal(); } }
@@ -776,7 +782,6 @@ function vQuests(c){
   const dn = t<START?0:seasonDay(t), sn = t<START?1:seasonOf(t);
   let h = `<div class="row"><div><div class="cap">${t<START?"Старт "+human(START):"Сезон "+sn+" · день "+dn+" / "+DAYS}</div><h1>Life Reset</h1></div>
     <div class="pill"><span style="color:var(--or)">🔥</span><span class="num">${c.perfectStreak}</span> ${plural(c.perfectStreak,"день","дня","дней")}</div></div>`;
-  if(storageMode==="local") h += `<div class="banner warn">Нет связи с базой — изменения сейчас хранятся только на этом устройстве. Проверь интернет и перезапусти приложение.</div>`;
   if(t < START) h += `<div class="banner">До старта <b>${diff(START,t)} ${plural(diff(START,t),"день","дня","дней")}</b>. Можешь потренироваться: отметки до ${human(START)} не дают опыта и не штрафуют.</div>`;
   h += `<div class="hero"><img src="img/stage${form+1}.jpg" alt="Персонаж, стадия ${form+1} из 5">
     <div class="lvl"><div class="cap">Уровень</div><b class="num">${c.level}</b></div>
@@ -935,6 +940,7 @@ function render(){
   const c = compute();
   const v = $("#view");
   v.innerHTML = tab==="overview"?vOverview(c):tab==="quests"?vQuests(c):tab==="mandala"?vMandala(c):tab==="week"?vWeek(c):tab==="blog"?vBlog(c):tab==="progress"?vProgress(c):vRewards(c);
+  if(storageMode==="local") v.insertAdjacentHTML("afterbegin", `<div class="banner warn">Нет связи с базой — изменения сохраняются только на этом устройстве. Проверь интернет и перезапусти приложение.</div>`);
   if(resetConfirm) v.insertAdjacentHTML("beforeend", `<div class="reset-modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle"><div class="reset-box"><h2 id="resetTitle">Начать новый сезон?</h2><p>Сегодня станет первым днём. Обнулятся опыт, уровень, серии, отметки квестов, видео и мандала. Список задач останется. Если хочешь сохранить текущую статистику, сначала экспортируй архив во вкладке «Прогресс».</p><div class="actions"><button data-reset-cancel="1">Оставить как есть</button><button class="danger" data-reset-confirm="1">Сбросить сезон</button></div></div></div>`);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
   if(tab==="progress"||tab==="overview") requestAnimationFrame(()=>drawChart(c));
