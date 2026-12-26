@@ -140,10 +140,10 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 .sec{margin-top:22px}
 
 /* nav */
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(14,17,26,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:5}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9.5px;font-weight:800;color:var(--mut)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(14,17,26,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:8.2px;font-weight:800;color:var(--mut)}
 .nav button.on{color:var(--or)}
-.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* toasts */
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;background:#1b2030;border:1px solid var(--or);color:var(--txt);padding:10px 16px;border-radius:14px;font-weight:800;font-size:13px;z-index:10;transition:.3s;pointer-events:none;max-width:92%;text-align:center}
@@ -210,12 +210,49 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 .sc{display:flex;gap:4px}.sc button{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-weight:800;color:var(--mut)}
 .sc button.on{background:var(--or);border-color:var(--or);color:#0b0d14}
 .radar{width:100%;max-width:360px;display:block;margin:14px auto 0}
+.overview-intro{margin-bottom:16px}
+.overview-banner{position:relative;overflow:hidden;min-height:170px;display:flex;align-items:center;padding:22px 24px;border:1px solid rgba(91,174,190,.24);border-radius:21px;background:radial-gradient(70% 120% at 75% 50%,rgba(30,181,175,.22),transparent 72%),linear-gradient(120deg,#10263b,#101827 70%);margin-bottom:18px}
+.overview-banner .copy{position:relative;z-index:1;max-width:68%}
+.overview-banner .cap{color:#7bd8d1}
+.overview-banner h1{font-size:clamp(21px,3vw,32px);margin-top:7px}
+.overview-banner p{margin-top:7px;color:#afbdca;font-size:12px;font-weight:600}
+.overview-banner img{position:absolute;right:4%;bottom:-30px;height:190px;max-width:46%;object-fit:contain;object-position:center bottom;opacity:.85;mask-image:linear-gradient(90deg,transparent,black 25%)}
+.overview-intro p{color:var(--mut);font-size:13px;font-weight:600;margin-top:6px}
+.overview-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.overview-card{position:relative;overflow:hidden;min-width:0;background:linear-gradient(145deg,rgba(28,47,70,.95),rgba(18,25,39,.98));border:1px solid rgba(116,163,198,.2);border-radius:18px;padding:14px;box-shadow:0 10px 26px rgba(0,0,0,.13)}
+.overview-card.primary{background:radial-gradient(130% 140% at 100% 0%,rgba(42,207,187,.28),transparent 58%),linear-gradient(145deg,#16364c,#111927);border-color:rgba(79,218,196,.28)}
+.overview-card .ov-label{font-size:11px;color:#a8b7ca;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.overview-card .ov-value{font:800 clamp(20px,3vw,30px) var(--display);margin-top:8px;color:var(--txt);font-variant-numeric:tabular-nums}
+.overview-card .ov-foot{font-size:11px;color:var(--mut);font-weight:700;margin-top:6px}
+.overview-card .ov-value em{font:700 12px var(--body);font-style:normal;color:var(--mut)}
+.overview-layout{display:grid;gap:12px;margin-top:14px}
+.overview-panel{min-width:0;background:linear-gradient(145deg,rgba(20,29,44,.96),rgba(16,21,32,.98));border:1px solid var(--line);border-radius:18px;padding:15px}
+.overview-panel h2{font:700 13px var(--display);letter-spacing:.02em;margin-bottom:12px}
+.overview-panel .grid66{grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
+.overview-panel .grid66 i{border-radius:4px}
+.overview-panel .chart{height:150px}
+.overview-goal{display:grid;grid-template-columns:minmax(80px,1.2fr) minmax(60px,2fr) 35px;align-items:center;gap:8px;margin-top:11px;font-size:11px;font-weight:700;color:var(--mut)}
+.overview-goal .meter{margin:0;height:7px}
+.overview-goal b{font-size:11px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+.overview-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.overview-actions button{background:rgba(255,122,26,.12);border:1px solid rgba(255,122,26,.35);color:var(--or2);border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800}
+.season-reset{margin-top:14px;border-color:rgba(255,77,94,.32);background:linear-gradient(145deg,rgba(56,28,39,.75),rgba(20,22,32,.98))}
+.season-reset h2{margin:0}
+.season-reset p{margin-top:7px;color:var(--mut);font-size:12px;line-height:1.45}
+.season-reset button{margin-top:12px;background:rgba(255,77,94,.13);border:1px solid rgba(255,77,94,.45);color:#ff9ba4;border-radius:11px;padding:10px 13px;font-weight:800}
+.reset-modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(4,6,10,.78);backdrop-filter:blur(8px)}
+.reset-box{width:min(100%,460px);background:#151b29;border:1px solid rgba(255,77,94,.5);border-radius:20px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.reset-box h2{font:800 18px var(--display)}
+.reset-box p{font-size:13px;line-height:1.5;color:var(--mut);margin-top:10px}
+.reset-box .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.reset-box button{border-radius:11px;padding:10px 13px;font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line)}
+.reset-box button.danger{background:#b93e4b;border-color:#d55361;color:#fff}
 /* Wider browser layout: keep the familiar phone layout on small screens, use a side rail on desktop. */
 @media (min-width:760px){
   body{display:block;min-height:100vh;background:radial-gradient(900px 600px at 72% 0%,rgba(255,122,26,.07),transparent 70%),var(--bg)}
   .app{width:auto;max-width:none;min-height:100vh;margin-left:84px;padding:30px 32px 48px}
   #view{width:100%;max-width:820px;margin:0 auto}
-  .nav{left:0;top:0;bottom:0;transform:none;width:84px;max-width:none;height:100vh;height:100dvh;padding:22px 10px;grid-template-columns:1fr;grid-template-rows:repeat(6,58px);align-content:center;gap:8px;border-top:0;border-right:1px solid var(--line);background:rgba(14,17,26,.92)}
+  .nav{left:0;top:0;bottom:0;transform:none;width:84px;max-width:none;height:100vh;height:100dvh;padding:22px 10px;grid-template-columns:1fr;grid-template-rows:repeat(7,54px);align-content:center;gap:7px;border-top:0;border-right:1px solid var(--line);background:rgba(14,17,26,.92)}
   .nav button{font-size:0;border-radius:14px;gap:0}
   .nav button.on{background:rgba(255,122,26,.12)}
   .nav svg{width:23px;height:23px}
@@ -235,11 +272,14 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
   .achs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .forms{gap:10px}
   .forms figcaption{font-size:11px;padding:7px 4px}
+  .overview-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .overview-layout{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:start;gap:14px}
+  .overview-panel .grid66{grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 }
 @media (min-width:1120px){
   .app{margin-left:232px;padding:38px 56px 56px}
   #view{max-width:1120px}
-  .nav{width:232px;padding:28px 18px;grid-template-rows:repeat(6,54px);gap:7px}
+  .nav{width:232px;padding:28px 18px;grid-template-rows:repeat(7,54px);gap:7px}
   .nav button{font-size:13px;flex-direction:row;justify-content:flex-start;padding:0 16px;gap:14px;color:var(--mut)}
   .nav button.on{color:var(--or);background:rgba(255,122,26,.12)}
   .nav svg{width:21px;height:21px}
@@ -255,6 +295,7 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
   <main id="view"></main>
 </div>
 <nav class="nav" id="nav">
+  <button data-tab="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Сводка</button>
   <button data-tab="quests" class="on"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Сегодня</button>
   <button data-tab="mandala"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Мандала</button>
   <button data-tab="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
@@ -267,7 +308,9 @@ h1{font:800 22px var(--display);letter-spacing:.01em;text-wrap:balance}
 
 <script>
 /* ---------- config ---------- */
-const START = "2026-12-21", DAYS = 66, VIDEO_GOAL = 12;
+const DEFAULT_START = "2026-12-21";
+let START = DEFAULT_START;
+const DAYS = 66, VIDEO_GOAL = 12;
 const DAILY = [
   {id:"nophone", t:"30 минут без телефона с утра", xp:20, stat:"Фокус"},
   {id:"planday", t:"Составить план на день", xp:15, stat:"Ясность"},
@@ -278,6 +321,7 @@ const DAILY = [
   {id:"plan",    t:"План дел на завтра", xp:15, stat:"Ясность"},
   {id:"stories", t:"3 сторис", xp:15, stat:"Блог", from:"2026-11-28"},
   {id:"threads", t:"Тредс: 1–2 поста", xp:15, stat:"Блог", from:"2026-11-28"},
+  {id:"study",   t:"Учёба по плану Reels · 15 мин", xp:15, stat:"Блог", from:"2026-12-04"},
   {id:"steps",   t:"8–10 тысяч шагов", xp:15, stat:"Здоровье", from:"2026-11-28"},
   {id:"sleep",   t:"Сон 7–8 часов", xp:15, stat:"Здоровье", from:"2026-11-28"},
   {id:"food",    t:"Белок в каждый приём пищи", xp:15, stat:"Здоровье", from:"2026-11-28"},
@@ -315,7 +359,7 @@ let S = {v:1, days:{}, videos:[], seenLevel:1, seenAch:[]};
 let store = null, saveTimer = null, saving = false, dirty = false, storageMode = "loading";
 function dayRec(s){ return S.days[s] || (S.days[s] = {q:{}, cig:0}); }
 
-const FB_CFG={apiKey:"AIzaSyBZhzfhlLnTFWnzmcS2DIAeTARc2yxt2ZU",authDomain:"lifereset-9a551.firebaseapp.com",projectId:"lifereset-9a551",storageBucket:"lifereset-9a551.firebasestorage.app",messagingSenderId:"779277888340",appId:"1:779277888340:web:cba678a2e68503248bf6c1"};
+const FB_CFG={apiKey:"[REDACTED_FIREBASE_WEB_API_KEY]",authDomain:"lifereset-9a551.firebaseapp.com",projectId:"lifereset-9a551",storageBucket:"lifereset-9a551.firebasestorage.app",messagingSenderId:"779277888340",appId:"1:779277888340:web:cba678a2e68503248bf6c1"};
 const FB_V="11.6.1";
 let KEY=null;
 function getKey(){
@@ -342,7 +386,7 @@ async function initStorage(){
     const snap=await ref.get();
     if(done) return; done=true; clearTimeout(timeout);
     const raw=snap.exists?snap.data():null;
-    if(raw&&raw.days) S=Object.assign(S,JSON.parse(JSON.stringify(raw)));
+    if(raw&&raw.days){ S=Object.assign(S,JSON.parse(JSON.stringify(raw))); if(/^\d{4}-\d{2}-\d{2}$/.test(S.seasonStart||"")) START=S.seasonStart; }
     store={save:obj=>ref.set(obj)};
     storageMode="cloud"; if(dirty) flush();
     initPlan(db);
@@ -354,7 +398,7 @@ function vSetup(){
   <form class="fin" id="keyForm"><input id="keyInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ключ доступа" aria-label="Ключ доступа"><button type="submit">Войти</button></form>`;
 }
 function useLocal(){
-  try{ const raw = localStorage.getItem("lifereset"); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+  try{ const raw = localStorage.getItem("lifereset"); if(raw){ S = Object.assign(S, JSON.parse(raw)); if(/^\d{4}-\d{2}-\d{2}$/.test(S.seasonStart||"")) START=S.seasonStart; } }catch(e){}
   store = { save: async obj => { try{ localStorage.setItem("lifereset", JSON.stringify(obj)); }catch(e){} } };
   storageMode = "local"; initPlan(null); render(); if(dirty) flush();
 }
@@ -685,7 +729,7 @@ async function syncNow(){
 function vSync(){ return ""; }
 
 /* ---------- ui helpers ---------- */
-let tab = "quests", viewDay = null, confirmDel = null;
+let tab = "quests", viewDay = null, confirmDel = null, resetConfirm = false;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
@@ -803,6 +847,46 @@ function vProgress(c){
   return h;
 }
 
+function vOverview(c){
+  const t=today(), shown=t<START?START:t, day=t<START?0:seasonDay(t), pct=c.possible?Math.round(c.doneTotal/c.possible*100):0;
+  const lastWeek=Object.keys(P.reviews||{}).sort().pop(), review=lastWeek?P.reviews[lastWeek]:null;
+  const recent=TASKS.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+  let h=`<section class="overview-banner"><div class="copy"><div class="cap">ОБЩАЯ СВОДКА · СЕЗОН ${t<START?1:seasonOf(t)}</div><h1>${day?`Ты на ${day}-м дне`:"Готовься к старту"}</h1><p>${day?`До конца сезона осталось ${DAYS-day} дней · начался ${human(START)}`:"Новый сезон начнётся сегодня"}</p></div><img src="img/stage${formFor(c.level)+1}.jpg" alt="Персонаж, стадия ${formFor(c.level)+1} из 5"></section>
+    <div class="overview-intro"><div class="cap">Твой сезон</div><h1>Общий прогресс</h1></div>
+    <div class="overview-cards">
+      <div class="overview-card primary"><div class="ov-label">Прогресс привычек</div><div class="ov-value">${pct}<em>%</em></div><div class="bar"><div style="width:${pct}%"></div></div><div class="ov-foot">${c.doneTotal} из ${c.possible} отметок</div></div>
+      <div class="overview-card"><div class="ov-label">Серия · лучшая</div><div class="ov-value">🔥 ${c.perfectStreak}<em> / ${c.perfectBest} дн.</em></div><div class="ov-foot">Идеальных дней: ${c.perfectDays}</div></div>
+      <div class="overview-card"><div class="ov-label">Опыт и уровень</div><div class="ov-value">${c.xp}<em> XP</em></div><div class="ov-foot">Уровень ${c.level} · ${rankFor(c.level)}</div></div>
+      <div class="overview-card"><div class="ov-label">Блог · видео</div><div class="ov-value">${c.published}<em> / ${VIDEO_GOAL}</em></div><div class="ov-foot">Опубликовано за сезон</div></div>
+    </div>
+    <div class="overview-layout">
+      <div>
+        <section class="overview-panel"><h2>Ритм сезона</h2><div class="row"><span class="cap">День ${day||1} / ${DAYS}</span><span class="num" style="font-size:12px;font-weight:800">${Math.round((day||0)/DAYS*100)}%</span></div><div class="bar"><div style="width:${Math.min(100,(day||0)/DAYS*100)}%"></div></div><div class="grid66">`;
+  for(let i=0;i<DAYS;i++){const s=addDays(START,i);let cls="";if(s<=t){const qs=dayQ(s),n=qs.filter(q=>questDone(s,q.id)).length;cls=n===qs.length?"f":n>0?"p":s<t?"m":""}h+=`<i class="${cls} ${s===t?"today":""}" title="День ${i+1} · ${human(s)}"></i>`}
+  h+=`</div><div class="legend"><span style="--c:var(--or)">Всё сделано</span><span style="--c:rgba(255,122,26,.42)">Частично</span><span style="--c:rgba(255,77,94,.7)">Пропуск</span><span style="--c:#1a1f2c">Впереди</span></div>
+          <div class="sec"><div class="cap">Опыт по дням</div><canvas class="chart" id="chart" aria-label="График опыта по дням"></canvas></div>
+        </section>
+        <section class="overview-panel sec"><h2>Направления</h2>`;
+  MD.forEach((d,i)=>{const p=dirPct(i);h+=`<div class="overview-goal"><span>${plainName(d.n)}</span><div class="meter"><i style="width:${p}%"></i></div><b>${p}%</b></div>`});
+  h+=`<div class="overview-actions"><button data-tab="mandala">Открыть мандалу →</button><button data-tab="week">Фокус недели →</button></div></section>
+      </div>
+      <div>
+        <section class="overview-panel"><div class="row"><h2>Сегодняшний фокус</h2><span class="cap">${dayQ(shown).filter(q=>questDone(shown,q.id)).length} / ${dayQ(shown).length}</span></div><div class="bar"><div style="width:${Math.round(dayQ(shown).filter(q=>questDone(shown,q.id)).length/Math.max(1,dayQ(shown).length)*100)}%"></div></div><div class="overview-actions"><button data-tab="quests">Перейти к квестам →</button></div></section>
+        <section class="overview-panel sec"><h2>Последние задачи</h2>`;
+  if(recent.length) recent.forEach(x=>{h+=`<div class="task${x.done?" dn":""}"><button class="ck" data-task="${esc(x.id)}" aria-label="${x.done?"Снять отметку":"Отметить выполненной"}"></button><span class="tx">${esc(x.text||"")}</span><span class="dt">${human(x.date||t)}</span></div>`});
+  else h+=`<p class="empty">Задач пока нет.</p>`;
+  h+=`</section>
+        <section class="overview-panel sec"><h2>Характеристики</h2>`;
+  const maxStat=Math.max(1,...STATS.map(k=>c.stat[k]));
+  STATS.forEach(k=>{h+=`<div class="overview-goal"><span>${k}</span><div class="meter"><i style="width:${Math.round(c.stat[k]/maxStat*100)}%"></i></div><b>${Math.floor(c.stat[k]/100)} ур.</b></div>`});
+  h+=`</section>
+        <section class="overview-panel sec"><h2>Обзор недели</h2><div class="ov-value" style="font-size:24px">${review?"Оценки заполнены":"Пока нет оценок"}</div><div class="ov-foot">${review?`Последний обзор · ${human(lastWeek)}`:"Отметь направления во вкладке «Неделя»"}</div><div class="overview-actions"><button data-tab="week">Открыть обзор →</button></div></section>
+        <section class="overview-panel season-reset"><h2>Новый сезон</h2><p>Начнётся сегодня с первого дня. Опыт, серии, отметки, видео и мандала обнулятся. Список задач останется. Перед сбросом можешь экспортировать архив во вкладке «Прогресс».</p><button data-reset-season="1">Начать сезон заново</button></section>
+      </div>
+    </div>`;
+  return h;
+}
+
 function vRewards(c){
   const form = formFor(c.level);
   let h = `<div class="cap">Награды</div><h1>${rankFor(c.level)} · ур. ${c.level}</h1>
@@ -838,15 +922,25 @@ function drawChart(c){
 function render(){
   const c = compute();
   const v = $("#view");
-  v.innerHTML = tab==="quests"?vQuests(c):tab==="mandala"?vMandala(c):tab==="week"?vWeek(c):tab==="blog"?vBlog(c):tab==="progress"?vProgress(c):vRewards(c);
+  v.innerHTML = tab==="overview"?vOverview(c):tab==="quests"?vQuests(c):tab==="mandala"?vMandala(c):tab==="week"?vWeek(c):tab==="blog"?vBlog(c):tab==="progress"?vProgress(c):vRewards(c);
+  if(resetConfirm) v.insertAdjacentHTML("beforeend", `<div class="reset-modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle"><div class="reset-box"><h2 id="resetTitle">Начать новый сезон?</h2><p>Сегодня станет первым днём. Обнулятся опыт, уровень, серии, отметки квестов, видео и мандала. Список задач останется. Если хочешь сохранить текущую статистику, сначала экспортируй архив во вкладке «Прогресс».</p><div class="actions"><button data-reset-cancel="1">Оставить как есть</button><button class="danger" data-reset-confirm="1">Сбросить сезон</button></div></div></div>`);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
-  if(tab==="progress") requestAnimationFrame(()=>drawChart(c));
+  if(tab==="progress"||tab==="overview") requestAnimationFrame(()=>drawChart(c));
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.tab){ tab = b.dataset.tab; confirmDel = null; render(); window.scrollTo(0,0); return; }
+  if(b.dataset.resetSeason){ resetConfirm=true; render(); return; }
+  if(b.dataset.resetCancel){ resetConfirm=false; render(); return; }
+  if(b.dataset.resetConfirm){
+    START=today();
+    S={v:1,seasonStart:START,days:{},videos:[],seenLevel:1,seenAch:[]};
+    P={cells:{},focus:{},reviews:{}};
+    viewDay=START;resetConfirm=false;tab="overview";
+    persist();persistPlan();render();window.scrollTo(0,0);toast("Новый сезон начался · день 1");return;
+  }
   if(b.id==="luClose"){ $("#levelup").classList.remove("show"); return; }
   if(b.dataset.act==="prev"){ viewDay = addDays(viewDay,-1); render(); return; }
   if(b.dataset.act==="next"){ viewDay = addDays(viewDay,1); render(); return; }
@@ -885,7 +979,7 @@ document.addEventListener("click", e=>{
     else { $("#impText").value=json; toast("Скопируй текст из поля ниже"); } return; }
   if(b.dataset.import){ let d; try{ d=JSON.parse($("#impText").value); }catch(e){ toast("Не похоже на данные экспорта"); return; }
     if(!d||!d.S||!d.S.days){ toast("Не похоже на данные экспорта"); return; }
-    S=Object.assign({v:1,days:{},videos:[],seenLevel:1,seenAch:[]},d.S); P=Object.assign({cells:{},focus:{},reviews:{}},d.P||{}); persist(); persistPlan();
+    S=Object.assign({v:1,days:{},videos:[],seenLevel:1,seenAch:[]},d.S); START=/^\d{4}-\d{2}-\d{2}$/.test(S.seasonStart||"")?S.seasonStart:DEFAULT_START; P=Object.assign({cells:{},focus:{},reviews:{}},d.P||{}); persist(); persistPlan();
     (async()=>{ for(const t of (d.TASKS||[])){ if(!t||!t.id) continue; const {id,...doc}=t; const i=TASKS.findIndex(x=>x.id===id); if(i>=0) TASKS[i]=t; else TASKS.push(t);
       if(tcol){ try{ await tcol.doc(String(id)).set(doc); }catch(e){} } } saveLocalTasks(); toast("Данные перенесены"); render(); })(); return; }
   if(b.dataset.del){ confirmDel = b.dataset.del; render(); return; }
